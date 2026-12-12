@@ -1,0 +1,22 @@
+{
+  "priceUsd": 0.05267,
+  "change24hPct": 3.518081761006289,
+  "priceTsIso": "2026-12-12T20:42:37.268Z",
+  "priceSource": "OKX PI-USDT",
+  "coingeckoCrossCheckUsd": 0.0527,
+  "crossCheckDevPct": 0.05692599620492468,
+  "fx": {
+    "USD": 1,
+    "VND": 26085.884254,
+    "PHP": 64.09977,
+    "IDR": 18411.50294,
+    "INR": 92.573938,
+    "NGN": 1384.4373,
+    "KRW": 1325.486882,
+    "EUR": 0.926505,
+    "THB": 33.963042,
+    "BRL": 5.757306
+  },
+  "fxTsIso": "2026-12-12T00:02:32.000Z",
+  "fxSource": "open.er-api.com"
+}

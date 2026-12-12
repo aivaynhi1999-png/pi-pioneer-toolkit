@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{canonical}}">
+{{hreflang}}
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{canonical}}">
+<link rel="stylesheet" href="{{assetBase}}assets/styles.css">
+<script type="application/ld+json">{{jsonld}}</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{{homeHref}}">π {{brand}}</a>
+  <nav>{{nav}}<a class="lang" href="{{altHref}}" hreflang="{{altLang}}">{{altLabel}}</a></nav>
+</header>
+<main>
+<h1>{{h1}}</h1>
+<p class="lead">{{intro}}</p>
+<p id="price-status" class="status warn" aria-live="polite"></p>
+<p class="kpis"><span>{{t_price}}: <b id="price-now">—</b></span> <span>{{t_24h}}: <b id="price-24h">—</b></span></p>
+
+<section class="card" id="converter">
+  <h2>{{h_conv}}</h2>
+  <div class="grid">
+    <label>{{lbl_amount}}<input id="c-amount" type="number" inputmode="decimal" min="0" step="any" value="100"></label>
+    <label>{{lbl_currency}}<select id="c-cur">{{currencyOptions}}</select></label>
+  </div>
+  <dl class="out">
+    <dt>{{lbl_value}}</dt><dd><b id="c-local">—</b></dd>
+    <dt>USD</dt><dd id="c-usd">—</dd>
+    <dt>{{lbl_rate}}</dt><dd id="c-rate">—</dd>
+  </dl>
+</section>
+
+<section class="card" id="datalab">
+  <h2>{{h_dl}}</h2>
+  <p class="note">{{dl_note}}</p>
+  <div class="grid">
+    <label>{{lbl_reward}}<input id="e-reward" type="number" inputmode="decimal" min="0" step="any" value="10"></label>
+    <label>{{lbl_tph}}<input id="e-tph" type="number" inputmode="decimal" min="0" step="any" value="6"></label>
+    <label>{{lbl_hpd}}<input id="e-hpd" type="number" inputmode="decimal" min="0" max="24" step="any" value="2"></label>
+    <label>{{lbl_dpm}}<input id="e-dpm" type="number" inputmode="decimal" min="0" max="31" step="1" value="20"></label>
+    <label>{{lbl_change}}<input id="e-change" type="number" inputmode="decimal" step="any" value="-20"></label>
+    <label>{{lbl_fee}}<input id="e-fee" type="number" inputmode="decimal" min="0" max="99" step="any" value="0"></label>
+    <label>{{lbl_currency}}<select id="e-cur">{{currencyOptions}}</select></label>
+  </div>
+  <p class="note small">{{dl_example}}</p>
+  <dl class="out">
+    <dt>{{out_tasks}}</dt><dd id="e-tasks">—</dd>
+    <dt>{{out_pi}}</dt><dd><b id="e-pi">—</b></dd>
+    <dt>{{out_usd_now}}</dt><dd id="e-usd-now">—</dd>
+    <dt>{{out_usd_after}}</dt><dd id="e-usd-after">—</dd>
+    <dt>{{out_hour}}</dt><dd id="e-hour">—</dd>
+    <dt>{{out_local}}</dt><dd><b id="e-local">—</b></dd>
+  </dl>
+  <h3>{{h_scen}}</h3>
+  <table><thead><tr><th>{{th_shock}}</th><th class="num">{{th_price}}</th><th class="num">{{th_value}}</th><th class="num">{{th_delta}}</th></tr></thead><tbody id="e-rows"></tbody></table>
+  <button type="button" id="btn-csv">{{btn_csv}}</button>
+</section>
+
+<section class="card" id="pnl">
+  <h2>{{h_pnl}}</h2>
+  <div class="grid">
+    <label>{{lbl_hold}}<input id="p-hold" type="number" inputmode="decimal" min="0" step="any" value="1000"></label>
+    <label>{{lbl_cost}}<input id="p-cost" type="number" inputmode="decimal" min="0" step="any" value="0.1"></label>
+  </div>
+  <dl class="out">
+    <dt>{{out_value}}</dt><dd id="p-value">—</dd>
+    <dt>{{out_costtotal}}</dt><dd id="p-total">—</dd>
+    <dt>{{out_pnl}}</dt><dd><b id="p-pnl">—</b></dd>
+    <dt>%</dt><dd id="p-pct">—</dd>
+  </dl>
+</section>
+
+{{ctaBlock}}
+
+{{seoBlock}}
+
+<section class="card" id="faq">
+  <h2>{{h_faq}}</h2>
+  {{faq}}
+</section>
+
+<section class="card" id="sources">
+  <h2>{{h_sources}}</h2>
+  <ul>{{sources}}</ul>
+</section>
+</main>
+<footer>
+  <p>{{disclaimer}}</p>
+  <p>{{privacy}}</p>
+</footer>
+<script id="page-config" type="application/json">{{pageConfig}}</script>
+<script id="snapshot" type="application/json">{{snapshotJson}}</script>
+<script src="{{assetBase}}assets/core.js"></script>
+<script src="{{assetBase}}assets/app.js"></script>
+{{analytics}}
+</body>
+</html>

@@ -1,0 +1,28 @@
+:root{--bg:#0f1220;--card:#181c30;--fg:#e8eaf6;--mut:#9aa3c7;--acc:#8b5cf6;--ok:#34d399;--warn:#fbbf24;--line:#2a2f4d}
+@media (prefers-color-scheme:light){:root{--bg:#f6f7fb;--card:#fff;--fg:#14172b;--mut:#5a6284;--line:#e1e4f0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:8px}
+.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav a{margin-left:14px;color:var(--mut);text-decoration:none}
+nav a:hover,nav a.lang{color:var(--acc)}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;margin:.6em 0 .2em}h2{font-size:1.2rem;margin:0 0 .6em}h3{font-size:1rem;margin:1em 0 .4em}
+.lead{color:var(--mut);margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mut);gap:4px}
+input,select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+dl.out{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:12px 0 0}
+dl.out dt{color:var(--mut)}dl.out dd{margin:0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+button,.btn{display:inline-block;margin-top:10px;padding:9px 14px;border-radius:8px;border:0;background:var(--acc);color:#fff;font:inherit;cursor:pointer;text-decoration:none}
+.status{font-size:.85rem;padding:6px 10px;border-radius:8px;border:1px solid var(--line)}
+.status.ok{color:var(--ok)}.status.warn{color:var(--warn)}
+.kpis span{margin-right:16px;color:var(--mut)}.kpis b{color:var(--fg)}
+.note{color:var(--mut);margin:.2em 0 .8em}.small{font-size:.85rem}
+.ad{font-size:.7rem;border:1px solid var(--mut);border-radius:4px;padding:0 4px;margin-right:6px;color:var(--mut)}
+footer{max-width:860px;margin:0 auto;padding:16px;color:var(--mut);font-size:.85rem}
+details{margin:.4em 0}summary{cursor:pointer;font-weight:600}

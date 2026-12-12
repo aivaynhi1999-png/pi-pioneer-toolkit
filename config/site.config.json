@@ -1,0 +1,7 @@
+{
+  "siteUrl": "https://aivaynhi1999-png.github.io/pi-pioneer-toolkit",
+  "okxRefUrl": "",
+  "radarUrl": "",
+  "cfBeaconToken": "",
+  "note": "okxRefUrl = Li's public OKX referral link (leave empty = CTA hidden). radarUrl = URL of the OKX Funding Radar once deployed (optional cross-link). cfBeaconToken = Cloudflare Web Analytics token (optional). No secrets belong here."
+}
