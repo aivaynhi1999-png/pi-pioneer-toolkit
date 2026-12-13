@@ -3,5 +3,40 @@
   "okxRefUrl": "",
   "radarUrl": "",
   "cfBeaconToken": "",
-  "note": "okxRefUrl = Li's public OKX referral link (leave empty = CTA hidden). radarUrl = URL of the OKX Funding Radar once deployed (optional cross-link). cfBeaconToken = Cloudflare Web Analytics token (optional). No secrets belong here."
+  "note": "okxRefUrl = Li's public OKX referral link (leave empty = CTA hidden). radarUrl = URL of the OKX Funding Radar once deployed (optional cross-link). cfBeaconToken = Cloudflare Web Analytics token (optional). No secrets belong here. hubUrl/products = own Gumroad products + bio hub (hub link is EN-only because the hub lists an exchange card; /vi/ shows only the clean Gumroad product links).",
+  "hubUrl": "https://aivaynhi1999-png.github.io/lipi-hub/",
+  "products": [
+    {
+      "id": "qqmzs",
+      "name": "AI Prompt Playbook 2026",
+      "price": "$19",
+      "url": "https://aivaynhi.gumroad.com/l/qqmzs",
+      "pitch": "105 structured prompts for sales, marketing, e-commerce, ops & coding.",
+      "pitchVi": "105 prompt có cấu trúc cho bán hàng, marketing, thương mại điện tử, vận hành & lập trình."
+    },
+    {
+      "id": "xhtos",
+      "name": "AI Automation Workflows Pack",
+      "price": "$29",
+      "url": "https://aivaynhi.gumroad.com/l/xhtos",
+      "pitch": "10 import-ready n8n & Make.com automation templates.",
+      "pitchVi": "10 mẫu tự động hóa n8n & Make.com nhập vào là chạy."
+    },
+    {
+      "id": "yogmhq",
+      "name": "Notion AI Operator OS",
+      "price": "$15",
+      "url": "https://aivaynhi.gumroad.com/l/yogmhq",
+      "pitch": "Ready-to-import Notion databases that connect projects, tasks and finances.",
+      "pitchVi": "Bộ cơ sở dữ liệu Notion nối sẵn dự án, công việc và tài chính."
+    },
+    {
+      "id": "qevkk",
+      "name": "Corporate AI Training Deck 2026",
+      "price": "$39",
+      "url": "https://aivaynhi.gumroad.com/l/qevkk",
+      "pitch": "Editable 28-slide AI workshop kit for HR, trainers & SMEs.",
+      "pitchVi": "Bộ 28 slide workshop AI chỉnh sửa được cho HR, giảng viên & doanh nghiệp nhỏ."
+    }
+  ]
 }

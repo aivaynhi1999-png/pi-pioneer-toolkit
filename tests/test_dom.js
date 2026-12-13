@@ -33,6 +33,12 @@ const near = (a, b, eps) => assert.ok(Math.abs(a - b) <= (eps || 1e-6 * Math.max
     });
     const inr = await dump(base + '/pi-to-inr/?offline=1&amt=10');
     t('EN INR page: 10 PI -> INR', () => { near(Number(raw(inr, 'c-local')), 10 * snap.priceUsd * snap.fx.INR, 1e-4); });
+    const ge = await dump(base + '/pi-datalab-earnings-guide/?offline=1');
+    t('EN guide page: calculator works (2,400 PI), 4 Gumroad cards + hub + inline CTA rendered', () => { assert.ok(/data-ready="1"/.test(ge)); near(Number(raw(ge, 'e-pi')), 2400);
+      assert.strictEqual((ge.match(/class="prod"/g) || []).length, 4); assert.ok(/id="hub-link"/.test(ge) && /id="cta-inline"/.test(ge)); assert.ok(!/NaN|undefined/.test(ge.slice(ge.indexOf('<body')))); });
+    const gv = await dump(base + '/vi/tinh-lai-lo-pi/?offline=1');
+    t('VI P/L guide: P/L maths in browser, 4 Gumroad cards, NO hub / exchange links', () => { assert.ok(/data-ready="1"/.test(gv) && /lang="vi"/.test(gv)); near(Number(raw(gv, 'p-pnl')), 1000 * snap.priceUsd - 100, 1e-6);
+      assert.strictEqual((gv.match(/class="prod"/g) || []).length, 4); assert.ok(!/hub-link|lipi-hub|\/go\/okx|okx\.com\/join|id="cta"|id="radar"/.test(gv)); });
     const bad = await dump(base + '/?offline=1&amt=abc&cur=ZZZ');
     t('bad query params are ignored safely (no crash, default 100 PI)', () => { assert.ok(/data-ready="1"/.test(bad)); near(Number(raw(bad, 'c-local')), 100 * snap.priceUsd); });
     const xss = await dump(base + '/?offline=1&amt=%22%3E%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E&cur=%3Cb%3E');

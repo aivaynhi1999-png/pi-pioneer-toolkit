@@ -120,8 +120,13 @@ L.vi.sources = L.en.sources.map((s, i) => [['CryptoBriefing - Pi Network ra mắ
 
 const CUR = core.CURRENCIES;
 const slug = (lang, code) => (lang === 'en' ? 'pi-to-' : 'pi-sang-') + code.toLowerCase();
+const GUIDES = {
+  dl: { en: 'pi-datalab-earnings-guide', vi: 'huong-dan-thu-nhap-pi-datalab' },
+  pnl: { en: 'pi-profit-loss-calculator', vi: 'tinh-lai-lo-pi' }
+};
 const pathOf = (lang, kind, code) => {
   const pre = lang === 'vi' ? '/vi' : '';
+  if (kind === 'guide') return pre + '/' + GUIDES[code][lang] + '/';
   return kind === 'home' ? (pre || '') + '/' : pre + '/' + slug(lang, code) + '/';
 };
 const abs = (p) => cfg.siteUrl + p;
@@ -135,30 +140,92 @@ const fill = (tpl, vars) => tpl.replace(/\{\{(\w+)\}\}/g, (m, k) => {
 const sub = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
 const jsonLd = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 
+// ---- Own digital products (Gumroad) + bio hub. Hub link is EN-only (the hub lists an exchange card); /vi/ gets clean product links only. ----
+const GUM_RE = /^https:\/\/aivaynhi\.gumroad\.com\/l\/[a-z0-9]+$/;
+const PRODUCTS = (cfg.products || []).filter((p) => p && GUM_RE.test(p.url));
+const HUB = /^https:\/\/[^\s"'<>]+\/$/.test(cfg.hubUrl || '') ? cfg.hubUrl : '';
+const PT = {
+  en: { h: 'AI kits from the maker of this toolkit', note: 'Pi DataLab is AI data work. These are our own digital products on Gumroad - instant download, no subscription.', go: 'Get it on Gumroad →', hub: 'All free tools and products in one place:',
+    inline: 'Organise your DataLab tasks and earnings:' },
+  vi: { h: 'Bộ công cụ AI từ tác giả bộ máy tính này', note: 'Pi DataLab là công việc dữ liệu AI. Đây là sản phẩm số của chính chúng tôi trên Gumroad (nội dung tiếng Anh) - tải ngay, không thuê bao.', go: 'Xem trên Gumroad →', hub: '',
+    inline: 'Quản lý nhiệm vụ và thu nhập DataLab:' }
+};
+const utm = (u, lang, c) => u + '?utm_source=pi_toolkit&utm_medium=cta&utm_campaign=' + lang + '_' + c;
+function productsBlock(lang, key) {
+  if (!PRODUCTS.length) return '';
+  const T = PT[lang];
+  return '<section class="card" id="gumroad-cta"><h2>' + esc(T.h) + '</h2><p class="note small">' + esc(T.note) + '</p><div class="pgrid">' +
+    PRODUCTS.map((p) => '<a class="prod" href="' + esc(utm(p.url, lang, 'footer_' + key)) + '" rel="noopener" target="_blank" data-product="' + esc(p.id) + '"><b>' + esc(p.name) + '</b><span class="price">' + esc(p.price) + '</span><span>' + esc(lang === 'vi' ? (p.pitchVi || p.pitch) : p.pitch) + '</span><span class="go">' + esc(T.go) + '</span></a>').join('') +
+    '</div>' + (lang !== 'vi' && HUB ? '<p class="note small">' + esc(T.hub) + ' <a id="hub-link" href="' + esc(HUB) + '" rel="noopener" target="_blank">lipi hub</a></p>' : '') + '</section>';
+}
+function inlineCta(lang, key) {
+  const p = PRODUCTS.find((x) => x.id === 'yogmhq'); if (!p) return '';
+  return '<p class="upsell" id="cta-inline">' + esc(PT[lang].inline) + ' <a href="' + esc(utm(p.url, lang, 'inline_' + key)) + '" rel="noopener" target="_blank" data-product="' + esc(p.id) + '">' + esc(p.name) + '</a> (' + esc(p.price) + ')</p>';
+}
+const NAVG = { en: { dl: 'DataLab guide', pnl: 'P/L calculator' }, vi: { dl: 'Hướng dẫn DataLab', pnl: 'Tính lãi/lỗ' } };
+// Guide pages: facts only from the cited sources; example maths from the calculator defaults and the dated price snapshot.
+const usd = (x, loc) => core.fmtMoney(x, 'USD', loc);
+const exPi = 10 * 6 * 2 * 20, exNow = exPi * snap.priceUsd, exAfter = exNow * 0.8;
+const hold = 1000, cost = 0.1, holdVal = hold * snap.priceUsd, holdPnl = holdVal - hold * cost;
+const G = {
+  dl: {
+    en: { title: 'Pi DataLab Earnings Guide - estimate PI income & price risk', h1: 'Pi DataLab earnings guide',
+      desc: 'How to estimate what Pi DataLab tasks really pay: PI per task x tasks per hour x hours, converted at the live PI price, plus the price risk between earning and selling.',
+      intro: 'A step-by-step guide to estimating Pi DataLab income with your own numbers - the calculator on this page does the maths.',
+      body: '<h2>What Pi DataLab is</h2><p>According to CryptoBriefing (12 Dec 2026), Pi Network released a beta of Pi DataLab, connecting businesses and AI developers with people who supply human input such as labeling and evaluating AI output. Verified Pioneers can earn PI or other Pi ecosystem tokens. No tasks were available when the beta went live, so there is no public reward rate yet.</p>' +
+        '<h2>The formula</h2><p>PI per month = reward per task x tasks per hour x hours per day x days per month x (1 - fees). Value = PI x PI price on the day you sell.</p>' +
+        '<h2>Worked example (placeholder inputs, not real DataLab rates)</h2><p>10 PI x 6 tasks/hour x 2 hours x 20 days = ' + core.fmtNum(exPi, 'en-US', 0) + ' PI per month. At the snapshot price of ' + snap.priceUsd + ' USD (' + snapWhen + ') that is ' + usd(exNow, 'en-US') + '; if PI falls 20% before you sell it is ' + usd(exAfter, 'en-US') + '.</p>' +
+        '<h2>Checklist before you accept a task</h2><ol><li>Write down the PI reward shown on the task.</li><li>Time one task to get a realistic tasks-per-hour figure.</li><li>Enter both in the estimator above and check USD per hour at today\'s price.</li><li>Use the price-risk table to see what a 10-50% PI move does to the same work.</li><li>Download the table as CSV to track your real results.</li></ol>' },
+    vi: { title: 'Hướng dẫn tính thu nhập Pi DataLab & rủi ro giá PI', h1: 'Hướng dẫn tính thu nhập Pi DataLab',
+      desc: 'Cách ước tính thu nhập thật từ nhiệm vụ Pi DataLab: PI mỗi nhiệm vụ x số nhiệm vụ mỗi giờ x số giờ, quy đổi theo giá PI trực tiếp, kèm rủi ro giá từ lúc nhận đến lúc bán.',
+      intro: 'Hướng dẫn từng bước ước tính thu nhập Pi DataLab bằng số liệu của chính bạn - máy tính trên trang này tự làm phép tính.',
+      body: '<h2>Pi DataLab là gì</h2><p>Theo CryptoBriefing (12/12/2026), Pi Network đã ra mắt bản beta Pi DataLab, kết nối doanh nghiệp và nhà phát triển AI với người cung cấp đầu vào của con người như gắn nhãn và đánh giá kết quả AI. Pioneer đã xác minh có thể nhận PI hoặc token khác trong hệ sinh thái Pi. Khi beta mở chưa có nhiệm vụ nào, nên hiện chưa có mức thưởng công khai.</p>' +
+        '<h2>Công thức</h2><p>PI mỗi tháng = thưởng mỗi nhiệm vụ x số nhiệm vụ mỗi giờ x số giờ mỗi ngày x số ngày mỗi tháng x (1 - phí). Giá trị = số PI x giá PI vào ngày bạn bán.</p>' +
+        '<h2>Ví dụ minh họa (số giả định, không phải mức thưởng thật)</h2><p>10 PI x 6 nhiệm vụ/giờ x 2 giờ x 20 ngày = ' + core.fmtNum(exPi, 'vi-VN', 0) + ' PI mỗi tháng. Theo giá đã lưu ' + core.fmtNum(snap.priceUsd, 'vi-VN', 5) + ' USD (' + snapWhen + ') tương đương ' + usd(exNow, 'vi-VN') + '; nếu PI giảm 20% trước khi bán còn ' + usd(exAfter, 'vi-VN') + '.</p>' +
+        '<h2>Kiểm tra trước khi nhận nhiệm vụ</h2><ol><li>Ghi lại số PI thưởng hiển thị trên nhiệm vụ.</li><li>Bấm giờ một nhiệm vụ để có tốc độ thực tế.</li><li>Nhập vào máy tính phía trên và xem USD mỗi giờ theo giá hôm nay.</li><li>Dùng bảng rủi ro giá để xem PI biến động 10-50% ảnh hưởng thế nào.</li><li>Tải bảng CSV để theo dõi kết quả thật.</li></ol>' }
+  },
+  pnl: {
+    en: { title: 'Pi Profit/Loss Calculator - PI holdings value & break-even', h1: 'Pi profit / loss & break-even calculator',
+      desc: 'Calculate the value of the PI you hold, your profit or loss against your average buy price, and the break-even and target prices - with the live PI price and 10 currencies.',
+      intro: 'Enter how much PI you hold and your average buy price to see current value and profit or loss. The formulas below show the break-even maths.',
+      body: '<h2>The formulas</h2><ul><li>Current value = PI held x current PI price.</li><li>Cost basis = PI held x average buy price.</li><li>Profit / loss = current value - cost basis; % = (current price - average price) / average price x 100.</li><li>Break-even price = average buy price (add your fees per PI if you paid any).</li><li>Price needed for a target profit = average price + target profit / PI held.</li></ul>' +
+        '<h2>Worked example (calculator defaults)</h2><p>' + core.fmtNum(hold, 'en-US', 0) + ' PI bought at ' + cost + ' USD = ' + usd(hold * cost, 'en-US') + ' cost basis. At the snapshot price of ' + snap.priceUsd + ' USD (' + snapWhen + ') the holding is worth ' + usd(holdVal, 'en-US') + ', a result of ' + usd(holdPnl, 'en-US') + '. Break-even needs PI back at ' + cost + ' USD.</p>' +
+        '<h2>Tips</h2><ul><li>Use the converter to see the same value in your local currency.</li><li>Prices come from public APIs; nothing guarantees you can sell at exactly this price.</li></ul>' },
+    vi: { title: 'Tính lãi/lỗ Pi - giá trị PI đang giữ & giá hòa vốn', h1: 'Máy tính lãi / lỗ & giá hòa vốn Pi',
+      desc: 'Tính giá trị số PI bạn đang giữ, lãi hoặc lỗ so với giá mua trung bình, giá hòa vốn và giá mục tiêu - theo giá PI trực tiếp và 10 loại tiền tệ.',
+      intro: 'Nhập số PI đang giữ và giá mua trung bình để xem giá trị hiện tại và lãi/lỗ. Công thức bên dưới giải thích cách tính giá hòa vốn.',
+      body: '<h2>Công thức</h2><ul><li>Giá trị hiện tại = số PI x giá PI hiện tại.</li><li>Vốn gốc = số PI x giá mua trung bình.</li><li>Lãi / lỗ = giá trị hiện tại - vốn gốc; % = (giá hiện tại - giá trung bình) / giá trung bình x 100.</li><li>Giá hòa vốn = giá mua trung bình (cộng thêm phí trên mỗi PI nếu có).</li><li>Giá cần đạt cho mức lãi mục tiêu = giá trung bình + lãi mục tiêu / số PI.</li></ul>' +
+        '<h2>Ví dụ (giá trị mặc định của máy tính)</h2><p>' + core.fmtNum(hold, 'vi-VN', 0) + ' PI mua giá ' + core.fmtNum(cost, 'vi-VN', 2) + ' USD = vốn gốc ' + usd(hold * cost, 'vi-VN') + '. Theo giá đã lưu ' + core.fmtNum(snap.priceUsd, 'vi-VN', 5) + ' USD (' + snapWhen + ') khoản này trị giá ' + usd(holdVal, 'vi-VN') + ', kết quả ' + usd(holdPnl, 'vi-VN') + '. Muốn hòa vốn cần giá PI quay lại ' + core.fmtNum(cost, 'vi-VN', 2) + ' USD.</p>' +
+        '<h2>Lưu ý</h2><ul><li>Dùng phần quy đổi để xem cùng giá trị theo tiền tệ địa phương.</li><li>Giá lấy từ API công khai; không đảm bảo bán được đúng mức giá này.</li></ul>' }
+  }
+};
 const tpl = rd('src/page.html');
 const pages = [];
 
 function build(lang, kind, cur) {
   const T = L[lang], alt = lang === 'en' ? 'vi' : 'en';
-  const c = cur ? core.currency(cur) : null;
+  const c = cur && kind === 'conv' ? core.currency(cur) : null;
   const names = c ? { C: c.code, N: c[lang] } : {};
-  const title = kind === 'home' ? T.homeTitle : sub(T.convTitle, names);
-  const desc = kind === 'home' ? T.homeDesc : sub(T.convDesc, names);
-  const h1 = kind === 'home' ? T.homeH1 : sub(T.convH1, names);
-  const intro = kind === 'home' ? T.homeIntro : sub(T.convIntro, names);
+  const GD = kind === 'guide' ? G[cur][lang] : null;
+  const title = GD ? GD.title : kind === 'home' ? T.homeTitle : sub(T.convTitle, names);
+  const desc = GD ? GD.desc : kind === 'home' ? T.homeDesc : sub(T.convDesc, names);
+  const h1 = GD ? GD.h1 : kind === 'home' ? T.homeH1 : sub(T.convH1, names);
+  const intro = GD ? GD.intro : kind === 'home' ? T.homeIntro : sub(T.convIntro, names);
+  const ckey = GD ? GUIDES[cur].en : kind === 'home' ? 'home' : 'pi-to-' + String(cur).toLowerCase();
   const myPath = pathOf(lang, kind, cur), altPath = pathOf(alt, kind, cur);
   const hreflang = [
     '<link rel="alternate" hreflang="' + lang + '" href="' + abs(myPath) + '">',
     '<link rel="alternate" hreflang="' + alt + '" href="' + abs(altPath) + '">',
     '<link rel="alternate" hreflang="x-default" href="' + abs(pathOf('en', kind, cur)) + '">'
   ].join('\n');
-  const currencyOptions = CUR.map((x) => '<option value="' + x.code + '"' + (x.code === (cur || (lang === 'vi' ? 'VND' : 'USD')) ? ' selected' : '') + '>' + x.code + ' - ' + esc(x[lang]) + '</option>').join('');
+  const currencyOptions = CUR.map((x) => '<option value="' + x.code + '"' + (x.code === ((kind === 'conv' && cur) || (lang === 'vi' ? 'VND' : 'USD')) ? ' selected' : '') + '>' + x.code + ' - ' + esc(x[lang]) + '</option>').join('');
   const nav = '<a href="' + rel(pathOf(lang, 'home')) + '">' + esc(T.navHome) + '</a>' +
-    '<a href="' + rel(pathOf(lang, 'conv', lang === 'vi' ? 'VND' : 'USD')) + '">' + esc(T.navConv) + '</a>';
+    '<a href="' + rel(pathOf(lang, 'conv', lang === 'vi' ? 'VND' : 'USD')) + '">' + esc(T.navConv) + '</a>' +
+    Object.keys(GUIDES).map((g) => '<a href="' + rel(pathOf(lang, 'guide', g)) + '">' + esc(NAVG[lang][g]) + '</a>').join('');
 
   // SEO block
   let seo;
-  const otherLinks = CUR.filter((x) => x.code !== cur).map((x) => '<a href="' + rel(pathOf(lang, 'conv', x.code)) + '">PI → ' + x.code + '</a>').join(' · ');
+  const otherLinks = CUR.filter((x) => kind !== 'conv' || x.code !== cur).map((x) => '<a href="' + rel(pathOf(lang, 'conv', x.code)) + '">PI → ' + x.code + '</a>').join(' · ');
   if (kind === 'conv') {
     const r = snap.fx[cur];
     const rows = AMOUNTS.map((a) => {
@@ -168,6 +235,8 @@ function build(lang, kind, cur) {
     seo = '<section class="card" id="table"><h2>PI → ' + cur + '</h2><p class="note small">' + esc(sub(T.seoLead, { when: snapWhen })) + '</p>' +
       '<table><thead><tr><th>' + esc(T.th_pi) + '</th><th class="num">' + esc(T.th_in) + ' ' + cur + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<h3>' + esc(T.other) + '</h3><p>' + otherLinks + '</p></section>';
+  } else if (kind === 'guide') {
+    seo = '<section class="card guide" id="guide">' + GD.body + '<h3>' + esc(T.home_links) + '</h3><p>' + otherLinks + '</p></section>';
   } else {
     seo = '<section class="card" id="links"><h2>' + esc(T.home_links) + '</h2><p>' +
       CUR.map((x) => '<a href="' + rel(pathOf(lang, 'conv', x.code)) + '">PI → ' + x.code + '</a>').join(' · ') + '</p></section>';
@@ -197,7 +266,7 @@ function build(lang, kind, cur) {
     lang, title: esc(title), description: esc(desc), canonical: abs(myPath), hreflang,
     assetBase: basePath + '/', jsonld: jsonLd(ld), homeHref: rel(pathOf(lang, 'home')), brand: esc(T.brand),
     nav, altHref: rel(altPath), altLang: alt, altLabel: esc(T.altLabel),
-    h1: esc(h1), intro: esc(intro), currencyOptions, ctaBlock: cta, seoBlock: seo, faq, sources,
+    h1: esc(h1), intro: esc(intro), currencyOptions, ctaBlock: cta, seoBlock: seo, productsBlock: productsBlock(lang, ckey), inlineCta: inlineCta(lang, ckey), faq, sources,
     pageConfig: jsonLd({ lang, locale: T.locale, focus: kind, msg: Object.assign({}, T.status) }),
     snapshotJson: jsonLd(snap), analytics,
     // text fields are static trusted strings; escape those used inside HTML text
@@ -213,7 +282,7 @@ function escAll(T) {
   return o;
 }
 
-['en', 'vi'].forEach((lang) => { build(lang, 'home'); CUR.forEach((c) => build(lang, 'conv', c.code)); });
+['en', 'vi'].forEach((lang) => { build(lang, 'home'); CUR.forEach((c) => build(lang, 'conv', c.code)); Object.keys(GUIDES).forEach((g) => build(lang, 'guide', g)); });
 
 // write
 fs.rmSync(DIST, { recursive: true, force: true });

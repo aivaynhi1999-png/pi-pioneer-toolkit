@@ -14,9 +14,9 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.
 const off = build({ SITE_URL: 'https://example.test', OKX_REF_URL: '', RADAR_URL: '' });
 const on = build({ SITE_URL: 'https://example.test', OKX_REF_URL: 'https://okx.example/join/TEST', RADAR_URL: 'https://radar.example/' });
 
-t('22 pages + assets + robots + sitemap + headers', () => {
+t('26 pages + assets + robots + sitemap + headers', () => {
   const htmls = walk(off).filter((f) => f.endsWith('index.html'));
-  assert.strictEqual(htmls.length, 22);
+  assert.strictEqual(htmls.length, 26);
   ['robots.txt', 'sitemap.xml', '_headers', '404.html', 'assets/core.js', 'assets/app.js', 'assets/styles.css'].forEach((f) => assert.ok(fs.existsSync(path.join(off, f)), f));
 });
 t('no unresolved placeholders / undefined / NaN in any page', () => {
@@ -45,10 +45,10 @@ t('titles are unique across pages', () => {
   const titles = walk(off).filter((f) => f.endsWith('index.html')).map((f) => /<title>(.*?)<\/title>/.exec(fs.readFileSync(f, 'utf8'))[1]);
   assert.strictEqual(new Set(titles).size, titles.length);
 });
-t('sitemap lists exactly the 22 pages and every internal link resolves', () => {
+t('sitemap lists exactly the 26 pages and every internal link resolves', () => {
   const sm = fs.readFileSync(path.join(off, 'sitemap.xml'), 'utf8');
   const locs = [...sm.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.strictEqual(locs.length, 22);
+  assert.strictEqual(locs.length, 26);
   locs.forEach((u) => assert.ok(fs.existsSync(path.join(off, new URL(u).pathname, 'index.html')), u));
   walk(off).filter((f) => f.endsWith('index.html')).forEach((f) => {
     [...fs.readFileSync(f, 'utf8').matchAll(/href="(\/[^"]*)"/g)].map((m) => m[1]).forEach((h) => {
@@ -66,7 +66,7 @@ t('affiliate CTA hidden when no link, shown (labelled Ad, sponsored) when set', 
   assert.ok(enOn.includes('id="cta"') && enOn.includes('class="ad">Ad') && enOn.includes('rel="sponsored nofollow noopener"') && enOn.includes('id="radar"'));
   assert.ok(!enOn.includes('okx.example'), 'raw referral URL must not appear in HTML (only /go/okx)');
   const viFiles = walk(path.join(on, 'vi')).filter((f) => f.endsWith('.html'));
-  assert.ok(viFiles.length === 11, 'expected 11 /vi/ pages');
+  assert.ok(viFiles.length === 13, 'expected 13 /vi/ pages');
   viFiles.forEach((f) => {
     const s = fs.readFileSync(f, 'utf8');
     assert.ok(!s.includes('/go/okx') && !s.includes('id="cta"') && !s.includes('id="radar"') && !s.includes('okx.example'), 'VN compliance lock violated in ' + f);
@@ -95,14 +95,14 @@ t('no secret-looking strings in source/dist', () => {
 const SUB = 'https://aivaynhi1999-png.github.io/pi-pioneer-toolkit', BP = '/pi-pioneer-toolkit';
 const sub = build({ SITE_URL: SUB, OKX_REF_URL: '', RADAR_URL: '' });
 const subOn = build({ SITE_URL: SUB, OKX_REF_URL: 'https://okx.example/join/TEST', RADAR_URL: 'https://radar.example/' });
-t('subpath: .nojekyll, 22 pages, robots + sitemap use subpath', () => {
+t('subpath: .nojekyll, 26 pages, robots + sitemap use subpath', () => {
   assert.ok(fs.existsSync(path.join(sub, '.nojekyll')));
   assert.ok(fs.existsSync(path.join(off, '.nojekyll')));
-  assert.strictEqual(walk(sub).filter((f) => f.endsWith('index.html')).length, 22);
+  assert.strictEqual(walk(sub).filter((f) => f.endsWith('index.html')).length, 26);
   const rb = fs.readFileSync(path.join(sub, 'robots.txt'), 'utf8');
   assert.ok(rb.includes('Sitemap: ' + SUB + '/sitemap.xml'));
   const locs = [...fs.readFileSync(path.join(sub, 'sitemap.xml'), 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.strictEqual(locs.length, 22);
+  assert.strictEqual(locs.length, 26);
   locs.forEach((u) => { assert.ok(u.startsWith(SUB + '/'), u); assert.ok(fs.existsSync(path.join(sub, u.slice(SUB.length), 'index.html')), u); });
   assert.ok(fs.readFileSync(path.join(sub, '404.html'), 'utf8').includes('href="' + BP + '/"'));
 });
@@ -124,15 +124,37 @@ t('root build: no basePath leakage (assets at /assets/)', () => {
   const s = fs.readFileSync(path.join(off, 'index.html'), 'utf8');
   assert.ok(s.includes('href="/assets/styles.css"') && !s.includes('pi-pioneer-toolkit'));
 });
-t('subpath: VN compliance lock holds on all 11 /vi/ pages even with CTA/radar configured', () => {
+t('subpath: VN compliance lock holds on all 13 /vi/ pages even with CTA/radar configured', () => {
   const viFiles = walk(path.join(subOn, 'vi')).filter((f) => f.endsWith('.html'));
-  assert.strictEqual(viFiles.length, 11);
+  assert.strictEqual(viFiles.length, 13);
   viFiles.forEach((f) => {
     const s = fs.readFileSync(f, 'utf8');
     assert.ok(!s.includes('/go/okx') && !s.includes('id="cta"') && !s.includes('id="radar"') && !s.includes('okx.example') && !s.includes('radar.example'), 'VN lock violated in ' + f);
   });
   const en = fs.readFileSync(path.join(subOn, 'pi-to-usd/index.html'), 'utf8');
   assert.ok(en.includes('href="' + BP + '/go/okx"'));
+});
+const GUM = ['xhtos', 'yogmhq', 'qqmzs', 'qevkk'];
+t('guide pages: 2 topics x EN/VI exist, in sitemap, with reciprocal hreflang', () => {
+  [['pi-datalab-earnings-guide', 'vi/huong-dan-thu-nhap-pi-datalab'], ['pi-profit-loss-calculator', 'vi/tinh-lai-lo-pi']].forEach(([en, vi]) => {
+    const e = fs.readFileSync(path.join(sub, en, 'index.html'), 'utf8'), v = fs.readFileSync(path.join(sub, vi, 'index.html'), 'utf8');
+    assert.ok(e.includes('hreflang="vi" href="' + SUB + '/' + vi + '/"') && v.includes('hreflang="en" href="' + SUB + '/' + en + '/"'), en);
+    assert.ok(e.includes('<html lang="en">') && v.includes('<html lang="vi">') && e.includes('id="guide"') && v.includes('id="guide"'));
+    const sm = fs.readFileSync(path.join(sub, 'sitemap.xml'), 'utf8'); assert.ok(sm.includes('<loc>' + SUB + '/' + en + '/</loc>') && sm.includes('<loc>' + SUB + '/' + vi + '/</loc>'));
+  });
+  const g = fs.readFileSync(path.join(sub, 'pi-datalab-earnings-guide/index.html'), 'utf8'); const snap = require('../data/snapshot.json'); assert.ok(g.includes('2,400 PI per month') && g.includes(String(snap.priceUsd)));
+});
+t('Gumroad CTA: all 26 pages have 4 verified product links + inline CTA; hub link on 13 EN pages only', () => {
+  walk(subOn).filter((f) => f.endsWith('index.html')).forEach((f) => { const s = fs.readFileSync(f, 'utf8'); const isVi = f.includes(path.sep + 'vi' + path.sep); const lang = isVi ? 'vi' : 'en';
+    assert.strictEqual((s.match(/id="gumroad-cta"/g) || []).length, 1, f);
+    GUM.forEach((id) => assert.ok(new RegExp('href="https://aivaynhi\\.gumroad\\.com/l/' + id + '\\?utm_source=pi_toolkit&amp;utm_medium=cta&amp;utm_campaign=' + lang + '_footer_[a-z0-9-]+"').test(s), id + ' ' + f));
+    assert.ok(new RegExp('id="cta-inline">[\\s\\S]*?gumroad\\.com/l/yogmhq\\?utm_source=pi_toolkit&amp;utm_medium=cta&amp;utm_campaign=' + lang + '_inline_').test(s), 'inline ' + f);
+    if (isVi) assert.ok(!s.includes('lipi-hub') && !s.includes('id="hub-link"'), 'hub link must not be on /vi/: ' + f);
+    else assert.ok(s.includes('id="hub-link" href="https://aivaynhi1999-png.github.io/lipi-hub/"'), 'hub ' + f); });
+});
+t('VN compliance lock (strict): 13 /vi/ pages have 0 x /go/okx, okx.com/join, id="cta", id="radar", sponsored, hub link - even with CTA/radar configured', () => {
+  [sub, subOn, on].forEach((d) => { const v = walk(path.join(d, 'vi')).filter((f) => f.endsWith('.html')); assert.strictEqual(v.length, 13);
+    v.forEach((f) => { const s = fs.readFileSync(f, 'utf8'); ['/go/okx', 'okx.com/join', 'id="cta"', 'id="radar"', 'sponsored', 'lipi-hub', 'okx-funding-radar', 'okx.example', 'radar.example'].forEach((w) => assert.ok(!s.includes(w), w + ' in ' + f)); }); });
 });
 t('default config siteUrl is the GitHub Pages URL and VN-lock source guard is intact', () => {
   const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/site.config.json'), 'utf8'));

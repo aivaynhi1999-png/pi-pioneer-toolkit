@@ -1,10 +1,10 @@
 {
-  "priceUsd": 0.05267,
-  "change24hPct": 3.518081761006289,
-  "priceTsIso": "2026-12-12T20:42:37.268Z",
+  "priceUsd": 0.05265,
+  "change24hPct": -0.6228765571913872,
+  "priceTsIso": "2026-12-12T23:43:04.460Z",
   "priceSource": "OKX PI-USDT",
-  "coingeckoCrossCheckUsd": 0.0527,
-  "crossCheckDevPct": 0.05692599620492468,
+  "coingeckoCrossCheckUsd": 0.052581,
+  "crossCheckDevPct": 0.131226108290066,
   "fx": {
     "USD": 1,
     "VND": 26085.884254,
