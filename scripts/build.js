@@ -142,6 +142,8 @@ const jsonLd = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 
 // ---- Own digital products (Gumroad) + bio hub. Hub link is EN-only (the hub lists an exchange card); /vi/ gets clean product links only. ----
 const GUM_RE = /^https:\/\/aivaynhi\.gumroad\.com\/l\/[a-z0-9]+$/;
+// lipi-hub lists an OKX exchange referral link and the OKX Funding Radar -> hub link disabled on every language (compliance).
+const HUB_LINK_ENABLED = false;
 const PRODUCTS = (cfg.products || []).filter((p) => p && GUM_RE.test(p.url));
 const HUB = /^https:\/\/[^\s"'<>]+\/$/.test(cfg.hubUrl || '') ? cfg.hubUrl : '';
 const PT = {
@@ -156,7 +158,7 @@ function productsBlock(lang, key) {
   const T = PT[lang];
   return '<section class="card" id="gumroad-cta"><h2>' + esc(T.h) + '</h2><p class="note small">' + esc(T.note) + '</p><div class="pgrid">' +
     PRODUCTS.map((p) => '<a class="prod" href="' + esc(utm(p.url, lang, 'footer_' + key)) + '" rel="noopener" target="_blank" data-product="' + esc(p.id) + '"><b>' + esc(p.name) + '</b><span class="price">' + esc(p.price) + '</span><span>' + esc(lang === 'vi' ? (p.pitchVi || p.pitch) : p.pitch) + '</span><span class="go">' + esc(T.go) + '</span></a>').join('') +
-    '</div>' + (lang !== 'vi' && HUB ? '<p class="note small">' + esc(T.hub) + ' <a id="hub-link" href="' + esc(HUB) + '" rel="noopener" target="_blank">lipi hub</a></p>' : '') + '</section>';
+    '</div>' + (HUB_LINK_ENABLED && lang !== 'vi' && HUB ? '<p class="note small">' + esc(T.hub) + ' <a id="hub-link" href="' + esc(HUB) + '" rel="noopener" target="_blank">lipi hub</a></p>' : '') + '</section>';
 }
 function inlineCta(lang, key) {
   const p = PRODUCTS.find((x) => x.id === 'yogmhq'); if (!p) return '';
@@ -199,6 +201,22 @@ const G = {
         '<h2>Lưu ý</h2><ul><li>Dùng phần quy đổi để xem cùng giá trị theo tiền tệ địa phương.</li><li>Giá lấy từ API công khai; không đảm bảo bán được đúng mức giá này.</li></ul>' }
   }
 };
+// Hard compliance switch: no OKX/exchange affiliate CTA or /go/okx redirect on any page, even if OKX_REF_URL / RADAR_URL are configured.
+const EXCHANGE_PROMO_ENABLED = false;
+// ---- LinkGuard safety block (Pi fake-link / phishing checker) - shown on every page, both languages ----
+const LINKGUARD_URL = 'https://linkguard0877.pinet.com';
+const LG = {
+  en: { h: 'Suspicious Pi link or phishing site?', text: 'Verify it on LinkGuard before you open it, connect your wallet or sign in.', btn: 'Check the link on LinkGuard \u2192',
+    warn: 'Safety: never enter your 24-word passphrase on any website, form or chat. LinkGuard is an independent Pi app; this toolkit is not affiliated with it.' },
+  vi: { h: 'Nghi ngờ link Pi giả mạo / phishing?', text: 'Kiểm tra ngay bằng LinkGuard trước khi mở link, kết nối ví hoặc đăng nhập.', btn: 'Kiểm tra link bằng LinkGuard \u2192',
+    warn: 'An toàn: không bao giờ nhập 24 từ passphrase vào bất kỳ trang web, biểu mẫu hay đoạn chat nào. LinkGuard là ứng dụng Pi độc lập; bộ công cụ này không liên kết với LinkGuard.' }
+};
+function linkGuardBlock(lang) {
+  const T = LG[lang];
+  return '<aside class="card safety" id="linkguard" aria-labelledby="linkguard-h"><h2 id="linkguard-h">\u{1F6E1}\uFE0F ' + esc(T.h) + '</h2><p>' + esc(T.text) + '</p>' +
+    '<a class="btn" id="linkguard-link" href="' + LINKGUARD_URL + '" rel="noopener noreferrer" target="_blank">' + esc(T.btn) + '</a>' +
+    '<p class="note small warnline">' + esc(T.warn) + '</p></aside>';
+}
 const tpl = rd('src/page.html');
 const pages = [];
 
@@ -245,11 +263,12 @@ function build(lang, kind, cur) {
   // CTA blocks (hidden until Li supplies links)
   let cta = '';
   // VN compliance lock: never render crypto exchange affiliate/promo CTAs on /vi/ pages
-  if (cfg.okxRefUrl && lang !== 'vi') {
+  // Compliance (all languages): exchange affiliate/promo CTAs are disabled site-wide; VN lock `lang !== 'vi'` kept as a second guard.
+  if (EXCHANGE_PROMO_ENABLED && cfg.okxRefUrl && lang !== 'vi') {
     cta += '<section class="card" id="cta"><h2>' + esc(T.cta_h) + '</h2><p><span class="ad">' + esc(T.ad) + '</span>' + esc(T.cta_text) + '</p>' +
       '<a class="btn" href="' + rel('/go/okx') + '" rel="sponsored nofollow noopener" target="_blank">' + esc(T.cta_btn) + '</a></section>';
   }
-  if (cfg.radarUrl && lang !== 'vi') {
+  if (EXCHANGE_PROMO_ENABLED && cfg.radarUrl && lang !== 'vi') {
     cta += '<section class="card" id="radar"><h2>' + esc(T.radar_h) + '</h2><p>' + esc(T.radar_text) + '</p>' +
       '<a class="btn" href="' + esc(cfg.radarUrl) + '" rel="noopener" target="_blank">' + esc(T.radar_btn) + '</a></section>';
   }
@@ -266,7 +285,7 @@ function build(lang, kind, cur) {
     lang, title: esc(title), description: esc(desc), canonical: abs(myPath), hreflang,
     assetBase: basePath + '/', jsonld: jsonLd(ld), homeHref: rel(pathOf(lang, 'home')), brand: esc(T.brand),
     nav, altHref: rel(altPath), altLang: alt, altLabel: esc(T.altLabel),
-    h1: esc(h1), intro: esc(intro), currencyOptions, ctaBlock: cta, seoBlock: seo, productsBlock: productsBlock(lang, ckey), inlineCta: inlineCta(lang, ckey), faq, sources,
+    h1: esc(h1), intro: esc(intro), currencyOptions, ctaBlock: cta, linkGuardBlock: linkGuardBlock(lang), seoBlock: seo, productsBlock: productsBlock(lang, ckey), inlineCta: inlineCta(lang, ckey), faq, sources,
     pageConfig: jsonLd({ lang, locale: T.locale, focus: kind, msg: Object.assign({}, T.status) }),
     snapshotJson: jsonLd(snap), analytics,
     // text fields are static trusted strings; escape those used inside HTML text
@@ -303,5 +322,5 @@ fs.writeFileSync(path.join(DIST, '_headers'),
   '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n' +
   "  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://www.okx.com https://api.coingecko.com https://open.er-api.com https://cloudflareinsights.com; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n" +
   '/assets/*\n  Cache-Control: public, max-age=3600\n');
-if (cfg.okxRefUrl) fs.writeFileSync(path.join(DIST, '_redirects'), '/go/okx ' + cfg.okxRefUrl + ' 302\n');
+if (EXCHANGE_PROMO_ENABLED && cfg.okxRefUrl) fs.writeFileSync(path.join(DIST, '_redirects'), '/go/okx ' + cfg.okxRefUrl + ' 302\n');
 console.log('built', pages.length, 'pages ->', DIST, '| okxCTA:', !!cfg.okxRefUrl, '| radarCTA:', !!cfg.radarUrl);

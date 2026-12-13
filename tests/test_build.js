@@ -58,20 +58,20 @@ t('sitemap lists exactly the 26 pages and every internal link resolves', () => {
     });
   });
 });
-t('affiliate CTA hidden when no link, shown (labelled Ad, sponsored) when set', () => {
+t('exchange CTA never rendered on any language, even when OKX referral / radar links are configured', () => {
   const a = fs.readFileSync(path.join(off, 'index.html'), 'utf8');
   assert.ok(!a.includes('/go/okx') && !a.includes('id="cta"') && !a.includes('id="radar"'));
   assert.ok(!fs.existsSync(path.join(off, '_redirects')));
   const enOn = fs.readFileSync(path.join(on, 'pi-to-usd/index.html'), 'utf8');
-  assert.ok(enOn.includes('id="cta"') && enOn.includes('class="ad">Ad') && enOn.includes('rel="sponsored nofollow noopener"') && enOn.includes('id="radar"'));
-  assert.ok(!enOn.includes('okx.example'), 'raw referral URL must not appear in HTML (only /go/okx)');
+  assert.ok(!enOn.includes('id="cta"') && !enOn.includes('rel="sponsored') && !enOn.includes('id="radar"') && !enOn.includes('/go/okx'), 'exchange CTA must stay disabled on EN');
+  assert.ok(!enOn.includes('okx.example') && !enOn.includes('radar.example'), 'configured exchange/radar URL must not appear in HTML');
   const viFiles = walk(path.join(on, 'vi')).filter((f) => f.endsWith('.html'));
   assert.ok(viFiles.length === 13, 'expected 13 /vi/ pages');
   viFiles.forEach((f) => {
     const s = fs.readFileSync(f, 'utf8');
     assert.ok(!s.includes('/go/okx') && !s.includes('id="cta"') && !s.includes('id="radar"') && !s.includes('okx.example'), 'VN compliance lock violated in ' + f);
   });
-  assert.strictEqual(fs.readFileSync(path.join(on, '_redirects'), 'utf8'), '/go/okx https://okx.example/join/TEST 302\n');
+  [on, off].forEach((d) => assert.ok(!fs.existsSync(path.join(d, '_redirects')), 'no /go/okx redirect may be generated'));
 });
 t('converter table numbers match core maths (VND page)', () => {
   const C = require('../src/core.js'); const snap = require('../data/snapshot.json');
@@ -131,8 +131,8 @@ t('subpath: VN compliance lock holds on all 13 /vi/ pages even with CTA/radar co
     const s = fs.readFileSync(f, 'utf8');
     assert.ok(!s.includes('/go/okx') && !s.includes('id="cta"') && !s.includes('id="radar"') && !s.includes('okx.example') && !s.includes('radar.example'), 'VN lock violated in ' + f);
   });
-  const en = fs.readFileSync(path.join(subOn, 'pi-to-usd/index.html'), 'utf8');
-  assert.ok(en.includes('href="' + BP + '/go/okx"'));
+  walk(subOn).filter((f) => f.endsWith('.html')).forEach((f) => { const s = fs.readFileSync(f, 'utf8'); ['/go/okx', 'okx.example', 'radar.example', 'id="cta"', 'id="radar"', 'sponsored'].forEach((w) => assert.ok(!s.includes(w), w + ' in ' + f)); });
+  assert.ok(!fs.existsSync(path.join(subOn, '_redirects')));
 });
 const GUM = ['xhtos', 'yogmhq', 'qqmzs', 'qevkk'];
 t('guide pages: 2 topics x EN/VI exist, in sitemap, with reciprocal hreflang', () => {
@@ -144,13 +144,12 @@ t('guide pages: 2 topics x EN/VI exist, in sitemap, with reciprocal hreflang', (
   });
   const g = fs.readFileSync(path.join(sub, 'pi-datalab-earnings-guide/index.html'), 'utf8'); const snap = require('../data/snapshot.json'); assert.ok(g.includes('2,400 PI per month') && g.includes(String(snap.priceUsd)));
 });
-t('Gumroad CTA: all 26 pages have 4 verified product links + inline CTA; hub link on 13 EN pages only', () => {
+t('Gumroad CTA: all 26 pages have 4 verified product links + inline CTA; hub link (lipi-hub lists OKX referral) on 0 pages', () => {
   walk(subOn).filter((f) => f.endsWith('index.html')).forEach((f) => { const s = fs.readFileSync(f, 'utf8'); const isVi = f.includes(path.sep + 'vi' + path.sep); const lang = isVi ? 'vi' : 'en';
     assert.strictEqual((s.match(/id="gumroad-cta"/g) || []).length, 1, f);
     GUM.forEach((id) => assert.ok(new RegExp('href="https://aivaynhi\\.gumroad\\.com/l/' + id + '\\?utm_source=pi_toolkit&amp;utm_medium=cta&amp;utm_campaign=' + lang + '_footer_[a-z0-9-]+"').test(s), id + ' ' + f));
     assert.ok(new RegExp('id="cta-inline">[\\s\\S]*?gumroad\\.com/l/yogmhq\\?utm_source=pi_toolkit&amp;utm_medium=cta&amp;utm_campaign=' + lang + '_inline_').test(s), 'inline ' + f);
-    if (isVi) assert.ok(!s.includes('lipi-hub') && !s.includes('id="hub-link"'), 'hub link must not be on /vi/: ' + f);
-    else assert.ok(s.includes('id="hub-link" href="https://aivaynhi1999-png.github.io/lipi-hub/"'), 'hub ' + f); });
+    assert.ok(!s.includes('lipi-hub') && !s.includes('id="hub-link"'), 'hub link must not be on any page: ' + f); });
 });
 t('VN compliance lock (strict): 13 /vi/ pages have 0 x /go/okx, okx.com/join, id="cta", id="radar", sponsored, hub link - even with CTA/radar configured', () => {
   [sub, subOn, on].forEach((d) => { const v = walk(path.join(d, 'vi')).filter((f) => f.endsWith('.html')); assert.strictEqual(v.length, 13);
@@ -161,5 +160,35 @@ t('default config siteUrl is the GitHub Pages URL and VN-lock source guard is in
   assert.strictEqual(c.siteUrl, SUB); assert.strictEqual(c.okxRefUrl, ''); assert.strictEqual(c.radarUrl, '');
   const b = fs.readFileSync(path.join(ROOT, 'scripts/build.js'), 'utf8');
   assert.ok(b.includes("cfg.okxRefUrl && lang !== 'vi'") && b.includes("cfg.radarUrl && lang !== 'vi'"));
+});
+// ---- Compliance (all languages) + LinkGuard safety block ----
+const EXCH = ['/go/okx', 'okx.com/join', 'id="cta"', 'id="radar"', 'sponsored', 'lipi-hub', 'hub-link', 'okx-funding-radar', 'okx.example', 'radar.example', 'binance.com', 'bybit.com'];
+const LG_URL = 'https://linkguard0877.pinet.com';
+const pagesOf = (d, lang) => walk(d).filter((f) => f.endsWith('index.html') && (lang === 'vi' ? f.includes(path.sep + 'vi' + path.sep) : !f.includes(path.sep + 'vi' + path.sep)));
+t('VN compliance lock: 13/13 /vi/ pages have 0 exchange-promo markers - with CTA/radar OFF and ON', () => {
+  [off, on, sub, subOn].forEach((d) => { const v = pagesOf(d, 'vi'); assert.strictEqual(v.length, 13);
+    v.forEach((f) => { const s = fs.readFileSync(f, 'utf8'); EXCH.forEach((w) => assert.ok(!s.includes(w), w + ' in ' + f)); }); });
+});
+t('EN compliance: 13/13 /en/ pages have 0 exchange CTA / sponsored / hub markers - with CTA/radar OFF and ON', () => {
+  [off, on, sub, subOn].forEach((d) => { const e = pagesOf(d, 'en'); assert.strictEqual(e.length, 13);
+    e.forEach((f) => { const s = fs.readFileSync(f, 'utf8'); EXCH.forEach((w) => assert.ok(!s.includes(w), w + ' in ' + f)); }); });
+});
+t('compliance source guard: exchange promo + hub switches are hard-disabled and VN lock expressions intact', () => {
+  const b = fs.readFileSync(path.join(ROOT, 'scripts/build.js'), 'utf8');
+  assert.ok(/const EXCHANGE_PROMO_ENABLED = false;/.test(b) && /const HUB_LINK_ENABLED = false;/.test(b));
+  assert.ok(b.includes("cfg.okxRefUrl && lang !== 'vi'") && b.includes("cfg.radarUrl && lang !== 'vi'"));
+  const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/site.config.json'), 'utf8')); assert.strictEqual(c.okxRefUrl, ''); assert.strictEqual(c.radarUrl, '');
+});
+t('LinkGuard block: all 26 pages (13 EN + 13 VI) link directly to ' + LG_URL + ' with rel="noopener noreferrer", placed before the converter', () => {
+  [['en', 'Suspicious Pi link or phishing site?', '24-word passphrase'], ['vi', 'Nghi ngờ link Pi giả mạo / phishing?', '24 từ passphrase']].forEach(([lang, h, pw]) => {
+    const list = pagesOf(sub, lang); assert.strictEqual(list.length, 13);
+    list.forEach((f) => { const s = fs.readFileSync(f, 'utf8');
+      assert.strictEqual((s.match(/id="linkguard"/g) || []).length, 1, f);
+      const m = /<a class="btn" id="linkguard-link" href="([^"]+)" rel="([^"]+)" target="_blank">/.exec(s); assert.ok(m, 'link ' + f);
+      assert.strictEqual(m[1], LG_URL, f); assert.ok(/\bnoopener\b/.test(m[2]) && /\bnoreferrer\b/.test(m[2]), 'rel ' + f);
+      assert.ok(s.includes(h) && s.includes(pw), 'copy ' + f);
+      assert.ok(s.indexOf('id="linkguard"') < s.indexOf('id="converter"') && s.indexOf('id="linkguard"') > s.indexOf('<h1>'), 'position ' + f);
+    });
+  });
 });
 console.log(n + ' build tests passed' + (process.exitCode ? ' (WITH FAILURES)' : ''));

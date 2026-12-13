@@ -28,3 +28,4 @@ footer{max-width:860px;margin:0 auto;padding:16px;color:var(--mut);font-size:.85
 details{margin:.4em 0}summary{cursor:pointer;font-weight:600}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.prod{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--fg);text-decoration:none;background:var(--bg)}.prod:hover{border-color:var(--acc)}.prod .price{color:var(--acc);font-weight:700}.prod .go{margin-top:auto;color:var(--acc);font-weight:600;font-size:.9rem}
 .upsell{margin:12px 0 0;font-size:.9rem;border-left:3px solid var(--acc);padding:6px 10px;color:var(--mut)}.upsell a,.guide a{color:var(--acc)}
+.safety{border-left:4px solid var(--ok);background:linear-gradient(90deg,rgba(52,211,153,.10),var(--card) 60%)}.safety h2{color:var(--ok)}.safety .btn{background:var(--ok);color:#06281c;font-weight:700}.safety .warnline{margin:.8em 0 0;color:var(--warn)}
