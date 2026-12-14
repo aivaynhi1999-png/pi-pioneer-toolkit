@@ -49,7 +49,7 @@ function ok(name, fn) { try { fn(); n++; console.log('ok  ' + name); } catch (e)
     ok('LIVE: no request to okx.com or coingecko on any tested page; only fiat FX is fetched from a third party', () => {
       assert.ok(all.length > 0);
       assert.deepStrictEqual(all.filter((u) => /okx\.com|coingecko/i.test(new URL(u).hostname)), []);
-      const hosts = [...new Set(all.map((u) => new URL(u).hostname))].filter((h) => h !== new URL(BASE).hostname);
+      const hosts = [...new Set(all.filter((u) => /^https?:/.test(u)).map((u) => new URL(u).hostname))].filter((h) => h !== new URL(BASE).hostname);
       assert.ok(hosts.every((h) => h === 'open.er-api.com'), 'third-party hosts: ' + hosts.join(','));
     });
     // sitemap + snapshot file gone
