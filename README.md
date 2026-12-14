@@ -2,7 +2,7 @@
 
 Công cụ web **tĩnh, miễn phí, 0 USD hạ tầng**, song ngữ **EN + VI**, cho cộng đồng Pi Network:
 1. **Máy tính thu nhập Pi DataLab + bảng rủi ro giá PI** — người dùng tự nhập mức thưởng/nhiệm vụ, tốc độ, giờ; công cụ KHÔNG giả định mức thưởng nào. Tính PI/tháng, USD/tháng, và hệ quả khi giá PI đổi (−50%…+50%) trước lúc bán. Xuất CSV.
-2. **Quy đổi PI → 10 tiền tệ** (USD, VND, PHP, IDR, INR, NGN, KRW, EUR, THB, BRL), giá PI/USDT trực tiếp từ API công khai của OKX (dự phòng CoinGecko, rồi snapshot đã lưu).
+2. **Quy đổi PI → 10 tiền tệ** (USD, VND, PHP, IDR, INR, NGN, KRW, EUR, THB, BRL). Giá PI do **người dùng tự nhập** (USD mỗi PI); tỷ giá tiền tệ lấy từ open.er-api.com.
 3. **Tính lãi/lỗ** khoản PI đang giữ.
 4. **22 trang tĩnh** (2 trang chủ + 10 trang quy đổi × 2 ngôn ngữ) có title/description/canonical/hreflang/JSON-LD/sitemap/robots — để kéo traffic tìm kiếm tự nhiên (X của Li hiện gần như không có reach, xem docs/ANALYSIS_3_OPTIONS.md).
 
@@ -14,11 +14,11 @@ Không trùng, mà bổ trợ: Radar = chủ đề phái sinh crypto tiếng Anh
 ## Lệnh
 ```bash
 cd /workspace/digital-products/pi-pioneer-toolkit
-npm run snapshot     # cần mạng: lấy giá PI (OKX, đối chiếu CoinGecko <5%) + tỷ giá -> data/snapshot.json
+
 npm run build        # -> dist/ (22 trang + assets + sitemap + _headers)
 npm test             # 17 core + 9 build + 11 DOM (Chrome headless thật) — offline, xác định
-npm run test:live    # cần mạng: API thật + CORS + chế độ live trong Chrome
-bash scripts/refresh.sh   # snapshot + build + test (dùng cho routine hằng ngày)
+npm run test:live    # cần mạng: kiểm tra trang LIVE đã deploy (không còn ô giá, 0 request tới okx.com)
+
 ```
 Cấu hình: `config/site.config.json` (siteUrl, okxRefUrl, cfBeaconToken) hoặc biến môi trường SITE_URL / OKX_REF_URL. **Mặc định okxRefUrl rỗng ⇒ nút CTA ẩn, không có quảng cáo nào.**
 
@@ -30,4 +30,10 @@ Cloudflare Pages → Upload assets → kéo thư mục `dist/` (đã build với
 - Tiền pháp định (nếu sau này bán gói Pro): cổng hỗ trợ chuyển khoản về ngân hàng Li đang dùng; Li tự nhập thông tin khi kích hoạt. Repo này **không chứa** và không bao giờ được chứa số thẻ/tài khoản/khóa API.
 
 ## Cấu trúc
-`src/core.js` (logic thuần, test được) · `src/app.js` (DOM) · `src/page.html` + `src/styles.css` · `scripts/build.js` · `scripts/fetch_snapshot.js` · `data/snapshot.json` · `tests/*` · `docs/ANALYSIS_3_OPTIONS.md` · `KPI_AND_STOP_RULES.md` · `LAUNCH_CHECKLIST.md`.
+`src/core.js` (logic thuần, test được) · `src/app.js` (DOM) · `src/page.html` + `src/styles.css` · `scripts/build.js` · `data/fx.json` (chỉ tỷ giá tiền tệ) · `tests/*` · `docs/ANALYSIS_3_OPTIONS.md` · `KPI_AND_STOP_RULES.md`
+
+## Thay đổi 14/12/2026 — gỡ ô giá PI/USDT (Quyết định của Quản gia)
+Ô giá PI/USDT (lấy từ API OKX, dự phòng CoinGecko) đã được gỡ khỏi cả 26 trang vì OKX API Agreement mục 9.3(b) và 9.4 (cách đọc văn bản, không phải ý kiến pháp lý). Không thay bằng nguồn giá khác.
+- Gỡ: ô giá + dòng trạng thái giá, mọi lệnh fetch OKX/CoinGecko ở client, `data/snapshot.json`, `scripts/fetch_snapshot.js`, `scripts/refresh.sh`, cron hằng ngày trong workflow, bảng quy đổi tham khảo tính từ giá snapshot, chữ "giá live" trong title/description/FAQ/nguồn.
+- Giữ: khối LinkGuard, máy tính DataLab, quy đổi, lãi/lỗ — tất cả tính từ **giá PI người dùng tự nhập** (ô "Giá PI của bạn"); tỷ giá tiền tệ vẫn từ open.er-api.com (không phải dữ liệu OKX).
+- File đã gỡ được lưu tại `/workspace/digital-products/_archive/pi-pioneer-toolkit-okx-price-removed-2026-12-14/`.

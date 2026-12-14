@@ -22,10 +22,15 @@
 <main>
 <h1>{{h1}}</h1>
 <p class="lead">{{intro}}</p>
-<p id="price-status" class="status warn" aria-live="polite"></p>
 {{linkGuardBlock}}
 
-<p class="kpis"><span>{{t_price}}: <b id="price-now">—</b></span> <span>{{t_24h}}: <b id="price-24h">—</b></span></p>
+<section class="card" id="pricebox">
+  <h2>{{h_price}}</h2>
+  <div class="grid">
+    <label>{{lbl_price}}<input id="u-price" type="number" inputmode="decimal" min="0" step="any" placeholder="{{ph_price}}"></label>
+  </div>
+  <p class="note small">{{price_note}}</p>
+</section>
 
 <section class="card" id="converter">
   <h2>{{h_conv}}</h2>
@@ -102,7 +107,7 @@
   <p>{{privacy}}</p>
 </footer>
 <script id="page-config" type="application/json">{{pageConfig}}</script>
-<script id="snapshot" type="application/json">{{snapshotJson}}</script>
+<script id="fxdata" type="application/json">{{fxJson}}</script>
 <script src="{{assetBase}}assets/core.js"></script>
 <script src="{{assetBase}}assets/app.js"></script>
 {{analytics}}

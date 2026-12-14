@@ -37,7 +37,7 @@ t('every page: title<=70, description 70-170, canonical, 3 hreflang, 1 h1, jsonl
     assert.strictEqual((s.match(/<h1>/g) || []).length, 1, f + ' h1');
     [...s.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].forEach((m) => JSON.parse(m[1]));
     JSON.parse(/<script id="page-config" type="application\/json">(.*?)<\/script>/.exec(s)[1]);
-    JSON.parse(/<script id="snapshot" type="application\/json">(.*?)<\/script>/.exec(s)[1]);
+    JSON.parse(/<script id="fxdata" type="application\/json">(.*?)<\/script>/.exec(s)[1]);
     assert.ok(!/<script(?![^>]*\bsrc=)(?![^>]*type="application\/(ld\+)?json")[^>]*>/.test(s), f + ' has executable inline script (CSP)');
   });
 });
@@ -73,11 +73,23 @@ t('exchange CTA never rendered on any language, even when OKX referral / radar l
   });
   [on, off].forEach((d) => assert.ok(!fs.existsSync(path.join(d, '_redirects')), 'no /go/okx redirect may be generated'));
 });
-t('converter table numbers match core maths (VND page)', () => {
-  const C = require('../src/core.js'); const snap = require('../data/snapshot.json');
+t('converter pages: no precomputed reference table from a stored PI price; user PI-price input present', () => {
   const s = fs.readFileSync(path.join(off, 'pi-to-vnd/index.html'), 'utf8');
-  const expect = C.fmtMoney(C.toFiat(100, snap.priceUsd, snap.fx.VND).local, 'VND', 'en-US').replace(/&/g, '&amp;');
-  assert.ok(s.includes(expect), 'missing ' + expect);
+  assert.ok(!/<tbody>(\s*<tr><td>[\d.,]+ PI<\/td>)/.test(s), 'reference table still present');
+  assert.ok(s.includes('id="u-price"') && s.includes('id="pricebox"'));
+});
+t('PI price removed: no price box / status line / embedded price snapshot / OKX or CoinGecko fetch / live-price wording on any of the 26 pages', () => {
+  const pages = walk(off).filter((f) => f.endsWith('index.html')); assert.strictEqual(pages.length, 26);
+  pages.forEach((f) => { const s = fs.readFileSync(f, 'utf8');
+    ['id="price-now"', 'id="price-24h"', 'id="price-status"', 'class="kpis"', 'id="snapshot"', 'priceUsd', 'okx.com/api', 'coingecko', 'Live price', 'live PI price', 'Live Pi Network', 'giá trực tiếp', 'giá đã lưu', 'saved snapshot', 'Showing saved'].forEach((w) => assert.ok(!s.toLowerCase().includes(w.toLowerCase()), w + ' in ' + f));
+    assert.ok(s.includes('id="u-price"'), 'user price input missing in ' + f);
+    assert.ok(s.includes('id="linkguard"'), 'LinkGuard block missing in ' + f); });
+  ['src/app.js', 'src/core.js'].forEach((f) => { const s = fs.readFileSync(path.join(ROOT, f), 'utf8'); assert.ok(!/okx\.com|coingecko|parseOkxTicker|parseCoinGecko/i.test(s), f); });
+  const h = fs.readFileSync(path.join(off, '_headers'), 'utf8'); assert.ok(!/okx\.com|coingecko/i.test(h), 'CSP still allows okx/coingecko');
+  ['data/snapshot.json', 'scripts/fetch_snapshot.js', 'scripts/refresh.sh'].forEach((f) => assert.ok(!fs.existsSync(path.join(ROOT, f)), f + ' must be archived'));
+  const fx = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/fx.json'), 'utf8')); assert.ok(!('priceUsd' in fx) && fx.fx.VND > 0);
+  const y = fs.readFileSync(path.join(ROOT, '.github/workflows/pages.yml'), 'utf8'); assert.ok(!/schedule|cron|fetch_snapshot/i.test(y), 'workflow schedule/snapshot step must be gone');
+  assert.ok(!JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts.snapshot);
 });
 t('config validation rejects non-https URL', () => {
   assert.throws(() => build({ SITE_URL: 'http://bad.test' }));
@@ -142,7 +154,7 @@ t('guide pages: 2 topics x EN/VI exist, in sitemap, with reciprocal hreflang', (
     assert.ok(e.includes('<html lang="en">') && v.includes('<html lang="vi">') && e.includes('id="guide"') && v.includes('id="guide"'));
     const sm = fs.readFileSync(path.join(sub, 'sitemap.xml'), 'utf8'); assert.ok(sm.includes('<loc>' + SUB + '/' + en + '/</loc>') && sm.includes('<loc>' + SUB + '/' + vi + '/</loc>'));
   });
-  const g = fs.readFileSync(path.join(sub, 'pi-datalab-earnings-guide/index.html'), 'utf8'); const snap = require('../data/snapshot.json'); assert.ok(g.includes('2,400 PI per month') && g.includes(String(snap.priceUsd)));
+  const g = fs.readFileSync(path.join(sub, 'pi-datalab-earnings-guide/index.html'), 'utf8'); assert.ok(g.includes('2,400 PI per month') && g.includes('illustrative PI price of 0.05 USD'));
 });
 t('Gumroad CTA: all 26 pages have 4 verified product links + inline CTA; hub link (lipi-hub lists OKX referral) on 0 pages', () => {
   walk(subOn).filter((f) => f.endsWith('index.html')).forEach((f) => { const s = fs.readFileSync(f, 'utf8'); const isVi = f.includes(path.sep + 'vi' + path.sep); const lang = isVi ? 'vi' : 'en';

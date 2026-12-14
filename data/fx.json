@@ -1,0 +1,17 @@
+{
+  "fx": {
+    "USD": 1,
+    "VND": 26075.178322,
+    "PHP": 64.089883,
+    "IDR": 18408.228629,
+    "INR": 92.55053,
+    "NGN": 1386.901274,
+    "KRW": 1325.551385,
+    "EUR": 0.926458,
+    "THB": 33.964674,
+    "BRL": 5.757748
+  },
+  "fxTsIso": "2026-12-13T00:02:32.000Z",
+  "fxSource": "open.er-api.com",
+  "note": "Fiat exchange rates only (open.er-api.com). No PI price is stored or fetched."
+}

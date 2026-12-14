@@ -26,25 +26,7 @@
     return null;
   }
 
-  /* ---------- API payload parsers (throw on anything unexpected) ---------- */
-  function parseOkxTicker(j) {
-    if (!j || j.code !== '0' || !j.data || !j.data[0]) throw new Error('okx: bad payload');
-    var d = j.data[0];
-    if (d.instId !== 'PI-USDT') throw new Error('okx: wrong instrument');
-    var last = parseFloat(d.last), open = parseFloat(d.open24h), ts = parseInt(d.ts, 10);
-    if (!pos(last)) throw new Error('okx: bad price');
-    return {
-      priceUsd: last, // USDT treated as 1 USD (stated on the page)
-      change24hPct: pos(open) ? (last - open) / open * 100 : null,
-      ts: isNum(ts) && ts > 0 ? ts : null,
-      source: 'OKX PI-USDT'
-    };
-  }
-  function parseCoinGecko(j) {
-    var p = j && j['pi-network'] && j['pi-network'].usd;
-    if (!pos(p)) throw new Error('coingecko: bad payload');
-    return { priceUsd: p, change24hPct: null, ts: null, source: 'CoinGecko' };
-  }
+  /* ---------- FX payload parser (fiat exchange rates only; no PI price is fetched) ---------- */
   function parseFx(j) {
     if (!j || j.result !== 'success' || !j.rates || j.rates.USD !== 1) throw new Error('fx: bad payload');
     var out = {};
@@ -139,7 +121,7 @@
 
   return {
     CURRENCIES: CURRENCIES, CODES: CODES, DEFAULT_SHOCKS: DEFAULT_SHOCKS, currency: currency,
-    parseOkxTicker: parseOkxTicker, parseCoinGecko: parseCoinGecko, parseFx: parseFx,
+    parseFx: parseFx,
     toFiat: toFiat, estimateEarnings: estimateEarnings, scenarioTable: scenarioTable, pnl: pnl,
     piNeededForUsd: piNeededForUsd, freshness: freshness,
     fmtNum: fmtNum, fmtMoney: fmtMoney, fmtPct: fmtPct, scenarioCsv: scenarioCsv

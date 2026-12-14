@@ -27,6 +27,6 @@
 **Quy tắc ghi doanh thu:** chỉ tính khi tiền đã về ví/tài khoản. Ước tính trung thực: ở 1.000 lượt xem/tháng, doanh thu hoa hồng OKX kỳ vọng chỉ cỡ vài USD (xem tự phản biện) — dự án này là *tài sản lưu lượng*, không phải nguồn tiền nhanh.
 
 ## Điều kiện dừng khẩn (bất kỳ lúc nào)
-- OKX/CoinGecko đổi API khiến giá live lỗi >48h và snapshot lỗi thời ⇒ ẩn bảng số, giữ trang giải thích, hoặc gỡ.
+- (14/12/2026) Ô giá PI/USDT đã gỡ; site không còn phụ thuộc API giá OKX/CoinGecko.
 - OKX/Pi Network yêu cầu gỡ nhãn hiệu/quảng bá ⇒ gỡ ngay.
 - Phát hiện số liệu sai (test lệch) ⇒ gỡ trang bị ảnh hưởng tới khi sửa.

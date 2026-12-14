@@ -29,17 +29,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const page = targets.find((t) => t.type === 'page');
   const ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r));
-  let id = 0; const pending = new Map(); const errors = [];
+  let id = 0; const pending = new Map(); const errors = []; const reqs = [];
   ws.addEventListener('message', (ev) => {
     const m = JSON.parse(ev.data);
     if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+    if (m.method === 'Network.requestWillBeSent') reqs.push(m.params.request.url);
     if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.text + ' ' + ((m.params.exceptionDetails.exception || {}).description || ''));
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push('console.error: ' + m.params.args.map((a) => a.value || a.description).join(' '));
     if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error' && !/favicon|okx|coingecko|er-api|net::/i.test(m.params.entry.text + ' ' + (m.params.entry.url || ''))) errors.push('log: ' + m.params.entry.text);
   });
   const send = (method, params) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params: params || {} })); });
   const evalJs = async (expr) => { const m = await send('Runtime.evaluate', { expression: expr, returnByValue: true }); if (m.result.exceptionDetails) throw new Error(JSON.stringify(m.result.exceptionDetails)); return m.result.result.value; };
-  await send('Runtime.enable'); await send('Page.enable'); await send('Log.enable');
+  await send('Runtime.enable'); await send('Page.enable'); await send('Log.enable'); await send('Network.enable');
 
   const probe = "(() => { const b = document.getElementById('linkguard'); const a = document.getElementById('linkguard-link');" +
     " if (!b || !a) return { found: false };" +
@@ -54,7 +55,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 500 });
       for (const [p, lang, kind] of PAGES) {
         errors.length = 0;
-        await send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/pi-pioneer-toolkit' + p + '?offline=1' });
+        await send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/pi-pioneer-toolkit' + p + '?price=0.05' });
         let r; for (let i = 0; i < 40; i++) { await sleep(150); r = await evalJs(probe); if (r && r.found && r.ready === '1') break; }
         const name = (lang.toUpperCase() + ' ' + kind + ' ' + p + ' @' + width + 'px');
         try {
@@ -68,6 +69,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
           assert.ok(r.top < 900, 'block not near top of page: ' + r.top);
           assert.strictEqual(r.ready, '1', 'app JS did not boot');
           assert.ok(!EXCH.test(r.html), 'exchange-promo marker in rendered DOM');
+          assert.ok(!/id="price-now"|id="price-status"/.test(r.html), 'price box still rendered');
+          assert.deepStrictEqual(reqs.filter((u) => /(^|\.)okx\.com$/i.test(new URL(u).hostname)), [], 'request to okx.com');
+          reqs.length = 0;
           assert.strictEqual(errors.length, 0, 'JS errors: ' + errors.join(' | '));
           n++; console.log('ok  ' + name + ': LinkGuard visible, href+rel ok, no overflow, no JS error, no exchange promo');
         } catch (e) { failed++; console.error('FAIL ' + name + ': ' + e.message); }

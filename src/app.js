@@ -1,22 +1,19 @@
 'use strict';
-/* Pi Pioneer Toolkit - DOM wiring. No tracking, no cookies, no storage. */
+/* Pi Pioneer Toolkit - DOM wiring. No tracking, no cookies, no storage.
+   The PI price is typed by the visitor. No PI price is fetched or stored: the only network call is the fiat FX table (open.er-api.com). */
 (function () {
   var C = window.PiCore;
   var P = JSON.parse(document.getElementById('page-config').textContent);
-  var S = JSON.parse(document.getElementById('snapshot').textContent);
+  var F = JSON.parse(document.getElementById('fxdata').textContent);
   var qs = new URLSearchParams(location.search);
-  var offline = qs.get('offline') === '1';
   var M = P.msg, loc = P.locale;
-  var st = {
-    priceUsd: S.priceUsd, change24hPct: S.change24hPct, priceTs: Date.parse(S.priceTsIso),
-    source: S.priceSource, rates: S.fx, fxTs: Date.parse(S.fxTsIso), live: false, error: false
-  };
+  var st = { priceUsd: NaN, rates: F.fx };
 
   function $(id) { return document.getElementById(id); }
   function out(id, text, raw) {
     var el = $(id); if (!el) return;
     el.textContent = text;
-    if (raw !== undefined) el.setAttribute('data-raw', String(raw));
+    if (raw !== undefined) el.setAttribute('data-raw', String(raw)); else el.removeAttribute('data-raw');
   }
   function val(id) {
     var el = $(id); if (!el) return NaN;
@@ -24,24 +21,11 @@
     return s === '' ? NaN : Number(s);
   }
   function rate(code) { return st.rates[code]; }
-
-  function renderStatus() {
-    var el = $('price-status'); if (!el) return;
-    var fr = C.freshness(st.priceTs, Date.now(), 24);
-    var when = new Date(st.priceTs).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
-    var msg;
-    if (st.live) msg = M.live.replace('{src}', st.source);
-    else msg = (st.error ? M.liveFail + ' ' : '') + M.snap.replace('{when}', when);
-    if (!st.live && fr.stale) msg += ' ' + M.stale;
-    el.textContent = msg;
-    el.className = 'status ' + (st.live ? 'ok' : 'warn');
-    out('price-now', C.fmtNum(st.priceUsd, loc, 6) + ' USD', st.priceUsd);
-    out('price-24h', st.change24hPct === null || st.change24hPct === undefined ? '—' : C.fmtPct(st.change24hPct, loc), st.change24hPct);
-  }
+  function hasPrice() { return isFinite(st.priceUsd) && st.priceUsd > 0; }
 
   function renderConverter() {
     var pi = val('c-amount'), cur = $('c-cur').value;
-    var r = C.toFiat(pi, st.priceUsd, rate(cur));
+    var r = hasPrice() ? C.toFiat(pi, st.priceUsd, rate(cur)) : null;
     if (!r) { out('c-local', M.invalid, ''); out('c-usd', '—', ''); out('c-rate', '—', ''); return; }
     out('c-local', C.fmtMoney(r.local, cur, loc), r.local);
     out('c-usd', C.fmtMoney(r.usd, 'USD', loc), r.usd);
@@ -53,7 +37,7 @@
     var cur = $('e-cur').value;
     var e = C.estimateEarnings({
       rewardPi: val('e-reward'), tasksPerHour: val('e-tph'), hoursPerDay: val('e-hpd'),
-      daysPerMonth: val('e-dpm'), priceUsd: st.priceUsd,
+      daysPerMonth: val('e-dpm'), priceUsd: hasPrice() ? st.priceUsd : NaN,
       priceChangePct: val('e-change'), feePct: val('e-fee')
     });
     var ids = ['e-tasks', 'e-pi', 'e-usd-now', 'e-usd-after', 'e-hour', 'e-local'];
@@ -77,7 +61,7 @@
   }
 
   function renderPnl() {
-    var r = C.pnl({ holdingsPi: val('p-hold'), avgCostUsd: val('p-cost'), priceUsd: st.priceUsd });
+    var r = hasPrice() ? C.pnl({ holdingsPi: val('p-hold'), avgCostUsd: val('p-cost'), priceUsd: st.priceUsd }) : null;
     if (!r) { ['p-value', 'p-total', 'p-pnl', 'p-pct'].forEach(function (i) { out(i, M.invalid, ''); }); return; }
     out('p-value', C.fmtMoney(r.value, 'USD', loc), r.value);
     out('p-total', C.fmtMoney(r.cost, 'USD', loc), r.cost);
@@ -85,7 +69,7 @@
     out('p-pct', r.pnlPct === null ? '—' : C.fmtPct(r.pnlPct, loc), r.pnlPct);
   }
 
-  function renderAll() { renderStatus(); renderConverter(); renderEarn(); renderPnl(); }
+  function renderAll() { st.priceUsd = val('u-price'); renderConverter(); renderEarn(); renderPnl(); }
 
   function download() {
     if (!lastRows.length) return;
@@ -96,47 +80,31 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
 
-  function getJson(url) {
+  function loadFx() {
     var ctl = new AbortController();
     var t = setTimeout(function () { ctl.abort(); }, 6000);
-    return fetch(url, { signal: ctl.signal, cache: 'no-store' }).then(function (r) {
+    return fetch('https://open.er-api.com/v6/latest/USD', { signal: ctl.signal, cache: 'no-store' }).then(function (r) {
       clearTimeout(t);
       if (!r.ok) throw new Error('http ' + r.status);
       return r.json();
-    });
-  }
-
-  function loadLive() {
-    var price = getJson('https://www.okx.com/api/v5/market/ticker?instId=PI-USDT').then(C.parseOkxTicker)
-      .catch(function () {
-        return getJson('https://api.coingecko.com/api/v3/simple/price?ids=pi-network&vs_currencies=usd').then(C.parseCoinGecko);
-      });
-    var fx = getJson('https://open.er-api.com/v6/latest/USD').then(C.parseFx);
-    return Promise.allSettled([price, fx]).then(function (res) {
-      if (res[0].status === 'fulfilled') {
-        var p = res[0].value;
-        st.priceUsd = p.priceUsd; st.source = p.source; st.live = true;
-        if (p.change24hPct !== null) st.change24hPct = p.change24hPct;
-        st.priceTs = p.ts || Date.now();
-      } else st.error = true;
-      if (res[1].status === 'fulfilled') {
-        Object.keys(res[1].value.rates).forEach(function (k) { st.rates[k] = res[1].value.rates[k]; });
-      }
+    }).then(C.parseFx).then(function (fx) {
+      Object.keys(fx.rates).forEach(function (k) { st.rates[k] = fx.rates[k]; });
       renderAll();
-    });
+    }).catch(function () { /* keep the saved fiat rates */ });
   }
 
   function init() {
-    var amt = qs.get('amt'), cur = qs.get('cur');
+    var amt = qs.get('amt'), cur = qs.get('cur'), pr = qs.get('price');
     if (amt && isFinite(Number(amt)) && Number(amt) >= 0) $('c-amount').value = amt;
     if (cur && C.currency(cur.toUpperCase())) { $('c-cur').value = cur.toUpperCase(); $('e-cur').value = cur.toUpperCase(); }
+    if (pr && isFinite(Number(pr)) && Number(pr) > 0) $('u-price').value = pr;
     Array.prototype.forEach.call(document.querySelectorAll('input, select'), function (el) {
       el.addEventListener('input', renderAll); el.addEventListener('change', renderAll);
     });
     var b = $('btn-csv'); if (b) b.addEventListener('click', download);
     renderAll();
     document.documentElement.setAttribute('data-ready', '1');
-    if (!offline) loadLive();
+    loadFx();
   }
   init();
 })();

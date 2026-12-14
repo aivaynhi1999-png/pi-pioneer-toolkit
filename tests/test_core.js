@@ -5,24 +5,6 @@ let n = 0;
 function t(name, fn) { try { fn(); n++; console.log('ok  ' + name); } catch (e) { console.error('FAIL ' + name + ': ' + e.message); process.exitCode = 1; } }
 const near = (a, b, eps) => assert.ok(Math.abs(a - b) <= (eps || 1e-9), a + ' != ' + b);
 
-t('parseOkxTicker valid', () => {
-  const r = C.parseOkxTicker({ code: '0', data: [{ instId: 'PI-USDT', last: '0.05271', open24h: '0.05088', ts: '1797108021669' }] });
-  near(r.priceUsd, 0.05271); near(r.change24hPct, (0.05271 - 0.05088) / 0.05088 * 100, 1e-6); assert.strictEqual(r.ts, 1797108021669);
-});
-t('parseOkxTicker rejects wrong instrument / bad price / error code', () => {
-  assert.throws(() => C.parseOkxTicker({ code: '0', data: [{ instId: 'BTC-USDT', last: '1' }] }));
-  assert.throws(() => C.parseOkxTicker({ code: '0', data: [{ instId: 'PI-USDT', last: '0' }] }));
-  assert.throws(() => C.parseOkxTicker({ code: '51001', data: [] }));
-  assert.throws(() => C.parseOkxTicker(null));
-});
-t('parseOkxTicker open24h missing -> change null', () => {
-  assert.strictEqual(C.parseOkxTicker({ code: '0', data: [{ instId: 'PI-USDT', last: '0.05', open24h: '' }] }).change24hPct, null);
-});
-t('parseCoinGecko', () => {
-  near(C.parseCoinGecko({ 'pi-network': { usd: 0.0527 } }).priceUsd, 0.0527);
-  assert.throws(() => C.parseCoinGecko({}));
-  assert.throws(() => C.parseCoinGecko({ 'pi-network': { usd: -1 } }));
-});
 t('parseFx', () => {
   const r = C.parseFx({ result: 'success', rates: { USD: 1, VND: 26000, EUR: 0.9, XXX: 5 }, time_last_update_unix: 1000 });
   assert.deepStrictEqual(Object.keys(r.rates).sort(), ['EUR', 'USD', 'VND']); assert.strictEqual(r.ts, 1000000);
@@ -87,4 +69,5 @@ t('currency table sane', () => {
   assert.strictEqual(C.CURRENCIES.length, 10); assert.ok(C.currency('VND')); assert.strictEqual(C.currency('XXX'), null);
   assert.strictEqual(new Set(C.CODES).size, C.CODES.length);
 });
+t('no OKX / CoinGecko price parsers remain in core', () => { assert.strictEqual(C.parseOkxTicker, undefined); assert.strictEqual(C.parseCoinGecko, undefined); });
 console.log(n + ' core tests passed' + (process.exitCode ? ' (WITH FAILURES)' : ''));
