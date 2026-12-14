@@ -1,6 +1,6 @@
 'use strict';
 // Static site generator. Output: dist/ (rebuildable; upload dist/ to Cloudflare Pages / GitHub Pages).
-// Usage: node scripts/build.js   (env SITE_URL / OKX_REF_URL / RADAR_URL override config/site.config.json)
+// Usage: node scripts/build.js   (env SITE_URL / OKX_REF_URL override config/site.config.json)
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const core = require('../src/core.js');
@@ -11,11 +11,10 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const cfg = JSON.parse(rd('config/site.config.json'));
 if (process.env.SITE_URL) cfg.siteUrl = process.env.SITE_URL;
 if (process.env.OKX_REF_URL) cfg.okxRefUrl = process.env.OKX_REF_URL;
-if (process.env.RADAR_URL) cfg.radarUrl = process.env.RADAR_URL;
 cfg.siteUrl = cfg.siteUrl.replace(/\/+$/, '');
 const basePath = new URL(cfg.siteUrl).pathname.replace(/\/+$/, ''); // '' for root domain, '/pi-pioneer-toolkit' on GitHub Pages
 const URL_RE = /^https:\/\/[^\s"'<>]+$/;
-['siteUrl', 'okxRefUrl', 'radarUrl'].forEach((k) => { if (cfg[k] && !URL_RE.test(cfg[k])) throw new Error('config ' + k + ' must be an https URL'); });
+['siteUrl', 'okxRefUrl'].forEach((k) => { if (cfg[k] && !URL_RE.test(cfg[k])) throw new Error('config ' + k + ' must be an https URL'); });
 if (cfg.cfBeaconToken && !/^[a-f0-9]{16,64}$/i.test(cfg.cfBeaconToken)) throw new Error('cfBeaconToken looks invalid');
 
 const snap = JSON.parse(rd('data/snapshot.json'));
@@ -44,7 +43,6 @@ const L = {
     privacy: 'No cookies, no accounts, no data stored. Calculations run in your browser; live prices are fetched directly from OKX, CoinGecko and open.er-api.com.',
     cta_h: 'Trade PI', cta_text: 'PI/USDT spot trading opened on OKX on 20 Feb 2025 (per OKX announcement). OKX is not available in every country - check eligibility and local rules first. Crypto is risky.',
     cta_btn: 'Open OKX (referral link)', ad: 'Ad',
-    radar_h: 'Trading perpetual futures?', radar_text: 'Compare funding rates across all OKX USDT perpetuals with our free funding radar.', radar_btn: 'Open Funding Radar',
     seoLead: 'Reference table (snapshot {when}; the live rate above refreshes in your browser)',
     th_pi: 'PI', th_in: 'Value in',
     other: 'Other converters', home_links: 'Quick converters',
@@ -93,7 +91,6 @@ const L = {
     privacy: 'Không cookie, không tài khoản, không lưu dữ liệu. Phép tính chạy trên trình duyệt của bạn; giá trực tiếp được tải từ OKX, CoinGecko và open.er-api.com.',
     cta_h: 'Giao dịch PI', cta_text: 'Cặp PI/USDT giao ngay mở giao dịch trên OKX ngày 20/02/2025 (theo thông báo của OKX). OKX không khả dụng ở mọi quốc gia - hãy kiểm tra điều kiện và quy định địa phương trước. Tiền mã hóa có rủi ro cao.',
     cta_btn: 'Mở OKX (link giới thiệu)', ad: 'Quảng cáo',
-    radar_h: 'Giao dịch hợp đồng tương lai vĩnh cửu?', radar_text: 'So sánh funding rate toàn bộ hợp đồng USDT vĩnh cửu trên OKX bằng radar miễn phí của chúng tôi.', radar_btn: 'Mở Funding Radar',
     seoLead: 'Bảng tham khảo (số liệu lưu lúc {when}; tỷ giá trực tiếp phía trên tự cập nhật trên trình duyệt)',
     th_pi: 'PI', th_in: 'Giá trị theo',
     other: 'Quy đổi sang tiền tệ khác', home_links: 'Quy đổi nhanh',
@@ -201,7 +198,7 @@ const G = {
         '<h2>Lưu ý</h2><ul><li>Dùng phần quy đổi để xem cùng giá trị theo tiền tệ địa phương.</li><li>Giá lấy từ API công khai; không đảm bảo bán được đúng mức giá này.</li></ul>' }
   }
 };
-// Hard compliance switch: no OKX/exchange affiliate CTA or /go/okx redirect on any page, even if OKX_REF_URL / RADAR_URL are configured.
+// Hard compliance switch: no OKX/exchange affiliate CTA or /go/okx redirect on any page, even if OKX_REF_URL is configured. The cross-link to the funding radar was removed on 2026-12-14 (OKX API Agreement 9.3(b)/9.4 review): no traffic is sent to the radar.
 const EXCHANGE_PROMO_ENABLED = false;
 // ---- LinkGuard safety block (Pi fake-link / phishing checker) - shown on every page, both languages ----
 const LINKGUARD_URL = 'https://linkguard0877.pinet.com';
@@ -268,10 +265,6 @@ function build(lang, kind, cur) {
     cta += '<section class="card" id="cta"><h2>' + esc(T.cta_h) + '</h2><p><span class="ad">' + esc(T.ad) + '</span>' + esc(T.cta_text) + '</p>' +
       '<a class="btn" href="' + rel('/go/okx') + '" rel="sponsored nofollow noopener" target="_blank">' + esc(T.cta_btn) + '</a></section>';
   }
-  if (EXCHANGE_PROMO_ENABLED && cfg.radarUrl && lang !== 'vi') {
-    cta += '<section class="card" id="radar"><h2>' + esc(T.radar_h) + '</h2><p>' + esc(T.radar_text) + '</p>' +
-      '<a class="btn" href="' + esc(cfg.radarUrl) + '" rel="noopener" target="_blank">' + esc(T.radar_btn) + '</a></section>';
-  }
 
   const faq = T.faq.map((q) => '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>').join('');
   const sources = T.sources.map((s) => '<li><a href="' + esc(s[1]) + '" rel="noopener nofollow" target="_blank">' + esc(s[0]) + '</a></li>').join('');
@@ -323,4 +316,4 @@ fs.writeFileSync(path.join(DIST, '_headers'),
   "  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://www.okx.com https://api.coingecko.com https://open.er-api.com https://cloudflareinsights.com; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n" +
   '/assets/*\n  Cache-Control: public, max-age=3600\n');
 if (EXCHANGE_PROMO_ENABLED && cfg.okxRefUrl) fs.writeFileSync(path.join(DIST, '_redirects'), '/go/okx ' + cfg.okxRefUrl + ' 302\n');
-console.log('built', pages.length, 'pages ->', DIST, '| okxCTA:', !!cfg.okxRefUrl, '| radarCTA:', !!cfg.radarUrl);
+console.log('built', pages.length, 'pages ->', DIST, '| okxCTA:', !!cfg.okxRefUrl);

@@ -9,7 +9,7 @@ Công cụ web **tĩnh, miễn phí, 0 USD hạ tầng**, song ngữ **EN + VI**
 Không backend, không cookie, không tài khoản, không lưu dữ liệu, không thư viện ngoài.
 
 ## Khác biệt so với `/workspace/global-revenue/mvp/` (OKX Funding & Crowding Radar)
-Không trùng, mà bổ trợ: Radar = chủ đề phái sinh crypto tiếng Anh (cạnh tranh trực diện Coinglass...); Toolkit = ngách **Pi / DataLab, tiếng Việt + 9 thị trường khác**, đúng chủ đề kênh @lipiDaiViet. Hai tool dùng chung hạ tầng 0 USD & cùng link giới thiệu OKX; Toolkit có sẵn ô cross-link tới Radar (`radarUrl` trong config). Hai sản phẩm KHÔNG chia sẻ mã nguồn.
+Không trùng, mà bổ trợ: Radar = chủ đề phái sinh crypto tiếng Anh (cạnh tranh trực diện Coinglass...); Toolkit = ngách **Pi / DataLab, tiếng Việt + 9 thị trường khác**, đúng chủ đề kênh @lipiDaiViet. Từ 14/12/2026 Toolkit KHÔNG còn cross-link tới Radar (đã bỏ `radarUrl`), vì Radar đã thu gọn để phù hợp OKX API Agreement 9.3(b)/9.4. Hai sản phẩm KHÔNG chia sẻ mã nguồn.
 
 ## Lệnh
 ```bash
@@ -20,7 +20,7 @@ npm test             # 17 core + 9 build + 11 DOM (Chrome headless thật) — o
 npm run test:live    # cần mạng: API thật + CORS + chế độ live trong Chrome
 bash scripts/refresh.sh   # snapshot + build + test (dùng cho routine hằng ngày)
 ```
-Cấu hình: `config/site.config.json` (siteUrl, okxRefUrl, radarUrl, cfBeaconToken) hoặc biến môi trường SITE_URL / OKX_REF_URL / RADAR_URL. **Mặc định okxRefUrl rỗng ⇒ nút CTA ẩn, không có quảng cáo nào.**
+Cấu hình: `config/site.config.json` (siteUrl, okxRefUrl, cfBeaconToken) hoặc biến môi trường SITE_URL / OKX_REF_URL. **Mặc định okxRefUrl rỗng ⇒ nút CTA ẩn, không có quảng cáo nào.**
 
 ## Deploy 0 USD (bước do Li bấm — xem LAUNCH_CHECKLIST.md)
 Cloudflare Pages → Upload assets → kéo thư mục `dist/` (đã build với SITE_URL thật) → nhận `<project>.pages.dev`. Hoặc GitHub Pages. Tệp `_headers` (CSP chặt, nosniff, X-Frame-Options) và `_redirects` (/go/okx) chạy trên Cloudflare Pages.

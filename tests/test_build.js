@@ -157,9 +157,9 @@ t('VN compliance lock (strict): 13 /vi/ pages have 0 x /go/okx, okx.com/join, id
 });
 t('default config siteUrl is the GitHub Pages URL and VN-lock source guard is intact', () => {
   const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/site.config.json'), 'utf8'));
-  assert.strictEqual(c.siteUrl, SUB); assert.strictEqual(c.okxRefUrl, ''); assert.strictEqual(c.radarUrl, '');
+  assert.strictEqual(c.siteUrl, SUB); assert.strictEqual(c.okxRefUrl, ''); assert.strictEqual(c.radarUrl, undefined);
   const b = fs.readFileSync(path.join(ROOT, 'scripts/build.js'), 'utf8');
-  assert.ok(b.includes("cfg.okxRefUrl && lang !== 'vi'") && b.includes("cfg.radarUrl && lang !== 'vi'"));
+  assert.ok(b.includes("cfg.okxRefUrl && lang !== 'vi'") && !/radarUrl|RADAR_URL|radar_h|radar_btn/.test(b), 'radar cross-link code must be gone');
 });
 // ---- Compliance (all languages) + LinkGuard safety block ----
 const EXCH = ['/go/okx', 'okx.com/join', 'id="cta"', 'id="radar"', 'sponsored', 'lipi-hub', 'hub-link', 'okx-funding-radar', 'okx.example', 'radar.example', 'binance.com', 'bybit.com'];
@@ -176,8 +176,8 @@ t('EN compliance: 13/13 /en/ pages have 0 exchange CTA / sponsored / hub markers
 t('compliance source guard: exchange promo + hub switches are hard-disabled and VN lock expressions intact', () => {
   const b = fs.readFileSync(path.join(ROOT, 'scripts/build.js'), 'utf8');
   assert.ok(/const EXCHANGE_PROMO_ENABLED = false;/.test(b) && /const HUB_LINK_ENABLED = false;/.test(b));
-  assert.ok(b.includes("cfg.okxRefUrl && lang !== 'vi'") && b.includes("cfg.radarUrl && lang !== 'vi'"));
-  const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/site.config.json'), 'utf8')); assert.strictEqual(c.okxRefUrl, ''); assert.strictEqual(c.radarUrl, '');
+  assert.ok(b.includes("cfg.okxRefUrl && lang !== 'vi'") && !/radarUrl|RADAR_URL|radar_h|radar_btn/.test(b), 'radar cross-link code must be gone');
+  const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'config/site.config.json'), 'utf8')); assert.strictEqual(c.okxRefUrl, ''); assert.strictEqual(c.radarUrl, undefined);
 });
 t('LinkGuard block: all 26 pages (13 EN + 13 VI) link directly to ' + LG_URL + ' with rel="noopener noreferrer", placed before the converter', () => {
   [['en', 'Suspicious Pi link or phishing site?', '24-word passphrase'], ['vi', 'Nghi ngờ link Pi giả mạo / phishing?', '24 từ passphrase']].forEach(([lang, h, pw]) => {

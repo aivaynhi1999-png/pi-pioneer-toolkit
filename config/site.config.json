@@ -1,9 +1,8 @@
 {
   "siteUrl": "https://aivaynhi1999-png.github.io/pi-pioneer-toolkit",
   "okxRefUrl": "",
-  "radarUrl": "",
   "cfBeaconToken": "",
-  "note": "okxRefUrl = Li's public OKX referral link (leave empty = CTA hidden). radarUrl = URL of the OKX Funding Radar once deployed (optional cross-link). cfBeaconToken = Cloudflare Web Analytics token (optional). No secrets belong here. hubUrl/products = own Gumroad products + bio hub (hub link is EN-only because the hub lists an exchange card; /vi/ shows only the clean Gumroad product links).",
+  "note": "okxRefUrl = must stay empty (exchange CTAs disabled site-wide). cfBeaconToken = Cloudflare Web Analytics token (optional). No secrets belong here. hubUrl/products = own Gumroad products + bio hub (hub link is EN-only because the hub lists an exchange card; /vi/ shows only the clean Gumroad product links).",
   "hubUrl": "https://aivaynhi1999-png.github.io/lipi-hub/",
   "products": [
     {
