@@ -280,7 +280,9 @@ function build(lang, kind, cur) {
     pageConfig: jsonLd({ lang, locale: T.locale, focus: kind, msg: Object.assign({}, T.status) }),
     fxJson: jsonLd(fxData), analytics,
     // text fields are static trusted strings; escape those used inside HTML text
-    disclaimer: esc(T.disclaimer), privacy: esc(T.privacy)
+    disclaimer: esc(T.disclaimer), privacy: esc(T.privacy),
+    // Community pricing note (Li, 14/12/2026): EN pages get the English line, VI pages the Vietnamese line.
+    pioneerNote: lang === 'vi' ? 'Pioneer có ưu đãi riêng, nhắn <a href="https://x.com/lipiDaiViet" rel="noopener">@lipiDaiViet</a> để trao đổi chi tiết' : 'Pioneers: DM <a href="https://x.com/lipiDaiViet" rel="noopener">@lipiDaiViet</a> for community pricing'
   }, escAll(T)));
   pages.push({ lang, kind, cur, path: myPath, html });
 }
