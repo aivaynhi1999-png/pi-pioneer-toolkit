@@ -115,7 +115,8 @@ const L = {
     sources: null
   }
 };
-L.vi.sources = L.en.sources.map((s, i) => [['CryptoBriefing - Pi Network ra mắt DataLab beta (12/12/2026)', 'AInvest - Pi Network trả công người làm dữ liệu bằng Pi (12/12/2026)', 'OKX - OKX niêm yết PI giao ngay', 'Tỷ giá từ open.er-api.com'][i], s[1]]);
+// 15/12/2026: trang /vi/ và kênh Pi không được có link sàn nào -> bỏ hẳn mục nguồn sàn khỏi /vi/ (kể cả chữ).
+L.vi.sources = L.en.sources.map((s, i) => [['CryptoBriefing - Pi Network ra mắt DataLab beta (12/12/2026)', 'AInvest - Pi Network trả công người làm dữ liệu bằng Pi (12/12/2026)', null, 'Tỷ giá từ open.er-api.com'][i], s[1]]).filter((s) => s[0]);
 
 const CUR = core.CURRENCIES;
 const slug = (lang, code) => (lang === 'en' ? 'pi-to-' : 'pi-sang-') + code.toLowerCase();
